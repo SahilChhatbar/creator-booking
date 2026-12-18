@@ -5,7 +5,6 @@ import { DashboardSidebar } from './DashboardSidebar';
  * Responsive dashboard shell combining the 266px sidebar with a scrollable main content canvas.
  */
 export function DashboardLayout({
-  activeItem = 'bookings',
   onSelectItem,
   onOpenWebsitePreview,
   creator,
@@ -37,7 +36,6 @@ export function DashboardLayout({
       {/* Desktop sticky sidebar */}
       <div className="hidden lg:block lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto shrink-0">
         <DashboardSidebar
-          activeItem={activeItem}
           onSelectItem={onSelectItem}
           onOpenWebsitePreview={onOpenWebsitePreview}
           creator={creator}
@@ -55,14 +53,13 @@ export function DashboardLayout({
             onClick={(event) => event.stopPropagation()}
           >
             <DashboardSidebar
-              activeItem={activeItem}
-              onSelectItem={(id) => {
-                onSelectItem?.(id);
+              onSelectItem={(id, event) => {
+                onSelectItem?.(id, event);
                 setMobileMenuOpen(false);
               }}
-              onOpenWebsitePreview={() => {
+              onOpenWebsitePreview={(event) => {
                 setMobileMenuOpen(false);
-                onOpenWebsitePreview?.();
+                onOpenWebsitePreview?.(event);
               }}
               creator={creator}
             />

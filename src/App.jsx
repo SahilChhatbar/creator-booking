@@ -1,4 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import {
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+  useParams,
+} from 'react-router';
 import { AuthModal } from './components/auth/AuthModal';
 import { ProfileCompletionModal } from './components/auth/ProfileCompletionModal';
 import { AvailabilityScreen } from './components/bookings/AvailabilityScreen';
@@ -20,13 +29,37 @@ const DEFAULT_UPCOMING_NOTIFICATION_CALL = {
   duration: '30 min',
 };
 
+const VALID_DASHBOARD_SECTIONS = [
+  'home',
+  'messages',
+  'analytics',
+  'brands',
+  'dm-automation',
+  'scheduling',
+  'wallet',
+  'learn',
+];
+
+function DashboardSectionRoute({ creatorProfile }) {
+  const { section } = useParams();
+  if (!VALID_DASHBOARD_SECTIONS.includes(section)) {
+    return <Navigate to="/dashboard/bookings" replace />;
+  }
+  return (
+    <PlaceholderDashboardScreen
+      activeItem={section}
+      creator={creatorProfile ?? {}}
+    />
+  );
+}
+
 export function App() {
-  const [screen, setScreen] = useState('landing'); // 'landing' | 'customize' | 'dashboard'
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [activeModal, setActiveModal] = useState(null); // null | 'auth' | 'profile'
   const [authFlow, setAuthFlow] = useState('auto'); // 'auto' | 'existing' | 'new'
   const [creatorProfile, setCreatorProfile] = useState(null);
-  const [activeNavItem, setActiveNavItem] = useState('bookings');
-  const [bookingsView, setBookingsView] = useState('intro'); // 'intro' | 'availability' | 'status'
   const [hasConfiguredBookings, setHasConfiguredBookings] = useState(false);
   const [notificationCall, setNotificationCall] = useState(DEFAULT_UPCOMING_NOTIFICATION_CALL);
   const [callPhase, setCallPhase] = useState('scheduled'); // 'scheduled' (C1) | 'window' (C48/C51) | 'live' (C50/C51b)
@@ -41,6 +74,8 @@ export function App() {
   const liveTimerRef = useRef(null);
   const alertTimerRef = useRef(null);
   const globalToastTimerRef = useRef(null);
+
+  const isAvailabilityRoute = location.pathname === '/dashboard/bookings/availability';
 
   const clearCallTimers = () => {
     if (windowTimerRef.current) window.clearTimeout(windowTimerRef.current);
@@ -127,30 +162,32 @@ export function App() {
   const executeLeaveTarget = (target, configuredOverride = hasConfiguredBookings) => {
     if (!target) return;
     if (target.kind === 'preview') {
-      setScreen('customize');
+      navigate('/customize');
     } else if (target.kind === 'lobby') {
       setCallAlertOpen(false);
-      setActiveNavItem('bookings');
-      setBookingsView('status');
       setPendingLobbyCallId(target.callId);
+      navigate('/dashboard/bookings', { state: { view: 'status' } });
     } else if (target.kind === 'nav') {
-      setActiveNavItem(target.item);
       if (target.item === 'bookings') {
-        setBookingsView(configuredOverride ? 'status' : 'intro');
+        navigate(
+          '/dashboard/bookings',
+          configuredOverride ? { state: { view: 'status' } } : undefined
+        );
+      } else {
+        navigate(`/dashboard/${target.item}`);
       }
     }
   };
 
-  const guardAvailabilityLeave = (target) => {
-    if (
-      activeNavItem === 'bookings' &&
-      bookingsView === 'availability' &&
-      availabilityDirty
-    ) {
+  const guardAvailabilityLeave = (target, event) => {
+    if (isAvailabilityRoute && availabilityDirty) {
+      event?.preventDefault();
       setPendingLeaveTarget(target);
       return;
     }
-    executeLeaveTarget(target);
+    if (!event) {
+      executeLeaveTarget(target);
+    }
   };
 
   const handleOpenLobbyFromAlert = () => {
@@ -163,93 +200,7 @@ export function App() {
     setActiveModal('auth');
   };
 
-  if (screen === 'customize') {
-    return (
-      <WebsiteCustomizeScreen
-        creator={creatorProfile ?? {}}
-        onCompleteWebsite={() => {
-          setActiveNavItem('bookings');
-          setScreen('dashboard');
-        }}
-        onSkipToDashboard={() => {
-          setActiveNavItem('bookings');
-          setScreen('dashboard');
-        }}
-      />
-    );
-  }
-
-  if (screen === 'dashboard') {
-    return (
-      <DashboardLayout
-        activeItem={activeNavItem}
-        onSelectItem={(item) => guardAvailabilityLeave({ kind: 'nav', item })}
-        onOpenWebsitePreview={() => guardAvailabilityLeave({ kind: 'preview' })}
-        creator={creatorProfile ?? {}}
-      >
-        {activeNavItem !== 'bookings' ? (
-          <PlaceholderDashboardScreen
-            activeItem={activeNavItem}
-            creator={creatorProfile ?? {}}
-          />
-        ) : bookingsView === 'availability' ? (
-          <AvailabilityScreen
-            creator={creatorProfile ?? {}}
-            onSaved={handleAvailabilitySaved}
-            onDirtyChange={setAvailabilityDirty}
-            externalLeaveRequested={Boolean(pendingLeaveTarget)}
-            onCancelExternalLeave={() => setPendingLeaveTarget(null)}
-            onConfirmExternalLeave={(didSave) => {
-              const target = pendingLeaveTarget;
-              setPendingLeaveTarget(null);
-              executeLeaveTarget(target, didSave || hasConfiguredBookings);
-            }}
-            onBack={(didSave) =>
-              setBookingsView(didSave || hasConfiguredBookings ? 'status' : 'intro')
-            }
-            onOpenBookingPage={() => setScreen('customize')}
-          />
-        ) : bookingsView === 'status' || hasConfiguredBookings ? (
-          <BookingsDashboardScreen
-            onManageAvailability={() => setBookingsView('availability')}
-            onViewBrands={() => setActiveNavItem('brands')}
-            callPhase={callPhase}
-            onCycleCallPhase={handleCycleCallPhase}
-            pendingLobbyCallId={pendingLobbyCallId}
-            onClearPendingLobby={() => setPendingLobbyCallId(null)}
-            onLobbyOpened={() => setCallAlertOpen(false)}
-            onUpcomingChange={(nextUpcoming) => {
-              const joinable = nextUpcoming.find((item) => item.joinOpen) || null;
-              setNotificationCall(joinable);
-              if (!joinable) {
-                setCallAlertOpen(false);
-                clearCallTimers();
-              }
-            }}
-          />
-        ) : (
-          <BookingsIntroScreen
-            onSetupBookings={() => setBookingsView('availability')}
-            onSetHoursAndPrices={() => setBookingsView('availability')}
-          />
-        )}
-
-        <UpcomingCallNotification
-          isOpen={callAlertOpen && Boolean(notificationCall)}
-          call={notificationCall}
-          variant={callPhase === 'live' ? 'live' : 'upcoming'}
-          eyebrow={callAlertEyebrow}
-          onRemindLater={handleRemindLater}
-          onOpenLobby={handleOpenLobbyFromAlert}
-          onDismiss={() => setCallAlertOpen(false)}
-        />
-
-        <Toast isOpen={Boolean(globalToast)} variant="neutral" message={globalToast} />
-      </DashboardLayout>
-    );
-  }
-
-  return (
+  const landingElement = (
     <div className="min-h-screen flex flex-col bg-[#FAFAFA]">
       <Navbar
         onSignInClick={() => openAuthModal('existing')}
@@ -298,11 +249,115 @@ export function App() {
           onComplete={(profile) => {
             setCreatorProfile((prev) => ({ ...prev, ...profile }));
             setActiveModal(null);
-            setScreen('customize');
+            navigate('/customize');
           }}
         />
       )}
     </div>
+  );
+
+  const dashboardShellElement = (
+    <DashboardLayout
+      onSelectItem={(item, event) =>
+        guardAvailabilityLeave({ kind: 'nav', item }, event)
+      }
+      onOpenWebsitePreview={(event) =>
+        guardAvailabilityLeave({ kind: 'preview' }, event)
+      }
+      creator={creatorProfile ?? {}}
+    >
+      <Outlet />
+
+      <UpcomingCallNotification
+        isOpen={callAlertOpen && Boolean(notificationCall)}
+        call={notificationCall}
+        variant={callPhase === 'live' ? 'live' : 'upcoming'}
+        eyebrow={callAlertEyebrow}
+        onRemindLater={handleRemindLater}
+        onOpenLobby={handleOpenLobbyFromAlert}
+        onDismiss={() => setCallAlertOpen(false)}
+      />
+
+      <Toast isOpen={Boolean(globalToast)} variant="neutral" message={globalToast} />
+    </DashboardLayout>
+  );
+
+  const bookingsIndexElement =
+    hasConfiguredBookings || location.state?.view === 'status' ? (
+      <BookingsDashboardScreen
+        onManageAvailability={() => navigate('/dashboard/bookings/availability')}
+        onViewBrands={() => navigate('/dashboard/brands')}
+        callPhase={callPhase}
+        onCycleCallPhase={handleCycleCallPhase}
+        pendingLobbyCallId={pendingLobbyCallId}
+        onClearPendingLobby={() => setPendingLobbyCallId(null)}
+        onLobbyOpened={() => setCallAlertOpen(false)}
+        onUpcomingChange={(nextUpcoming) => {
+          const joinable = nextUpcoming.find((item) => item.joinOpen) || null;
+          setNotificationCall(joinable);
+          if (!joinable) {
+            setCallAlertOpen(false);
+            clearCallTimers();
+          }
+        }}
+      />
+    ) : (
+      <BookingsIntroScreen
+        onSetupBookings={() => navigate('/dashboard/bookings/availability')}
+        onSetHoursAndPrices={() => navigate('/dashboard/bookings/availability')}
+      />
+    );
+
+  return (
+    <Routes>
+      <Route path="/" element={landingElement} />
+      <Route
+        path="/customize"
+        element={
+          <WebsiteCustomizeScreen
+            creator={creatorProfile ?? {}}
+            onCompleteWebsite={() => navigate('/dashboard/bookings')}
+            onSkipToDashboard={() => navigate('/dashboard/bookings')}
+          />
+        }
+      />
+      <Route path="/dashboard" element={dashboardShellElement}>
+        <Route index element={<Navigate to="bookings" replace />} />
+        <Route path="bookings" element={bookingsIndexElement} />
+        <Route
+          path="bookings/availability"
+          element={
+            <AvailabilityScreen
+              creator={creatorProfile ?? {}}
+              onSaved={handleAvailabilitySaved}
+              onDirtyChange={setAvailabilityDirty}
+              externalLeaveRequested={Boolean(pendingLeaveTarget)}
+              onCancelExternalLeave={() => setPendingLeaveTarget(null)}
+              onConfirmExternalLeave={(didSave) => {
+                const target = pendingLeaveTarget;
+                setPendingLeaveTarget(null);
+                executeLeaveTarget(target, didSave || hasConfiguredBookings);
+              }}
+              onBack={(didSave) =>
+                navigate(
+                  '/dashboard/bookings',
+                  didSave || hasConfiguredBookings
+                    ? { state: { view: 'status' } }
+                    : undefined
+                )
+              }
+              onOpenBookingPage={() => navigate('/customize')}
+            />
+          }
+        />
+        <Route
+          path=":section"
+          element={<DashboardSectionRoute creatorProfile={creatorProfile} />}
+        />
+        <Route path="*" element={<Navigate to="bookings" replace />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }
 

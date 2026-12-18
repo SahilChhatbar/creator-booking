@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { Button } from '../ui';
 
 const DEFAULT_NAV_ITEMS = [
@@ -18,8 +19,8 @@ export function Navbar({
   return (
     <header className="w-full bg-[#F5F5F5]">
       <div className="w-full max-w-[1440px] mx-auto px-6 py-4 h-[65px] flex flex-row items-center justify-between gap-4">
-        <a
-          href="#"
+        <Link
+          to="/"
           aria-label="Home"
           className="block w-[110px] h-[24px] bg-[#BFBFBF] shrink-0"
         />
@@ -29,13 +30,13 @@ export function Navbar({
           className="hidden md:flex flex-row items-center p-0 gap-[32px] w-[250px] h-[17px] bg-white shrink-0"
         >
           {navItems.map((item) => (
-            <a
+            <Link
               key={item.label}
-              href={item.href}
+              to={item.to ?? item.href}
               className="text-[14px] leading-[17px] font-normal text-[#737373] hover:text-[#1E1E1E] transition-colors whitespace-nowrap"
             >
               {item.label}
-            </a>
+            </Link>
           ))}
         </nav>
 

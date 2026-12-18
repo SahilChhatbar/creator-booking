@@ -1,3 +1,4 @@
+import { Link, NavLink } from 'react-router';
 import analyticsIcon from '../../assets/analytics.png';
 import bookingsIcon from '../../assets/bookings.png';
 import brandsWorkIcon from '../../assets/brands-work.png';
@@ -13,10 +14,10 @@ const NAV_GROUPS = [
   {
     label: 'OVERVIEW',
     items: [
-      { id: 'home', label: 'Home', icon: homeIcon },
-      { id: 'bookings', label: 'Bookings', icon: bookingsIcon },
-      { id: 'messages', label: 'Messages', icon: messagesIcon },
-      { id: 'analytics', label: 'Analytics', icon: analyticsIcon },
+      { id: 'home', label: 'Home', icon: homeIcon, to: '/dashboard/home' },
+      { id: 'bookings', label: 'Bookings', icon: bookingsIcon, to: '/dashboard/bookings' },
+      { id: 'messages', label: 'Messages', icon: messagesIcon, to: '/dashboard/messages' },
+      { id: 'analytics', label: 'Analytics', icon: analyticsIcon, to: '/dashboard/analytics' },
     ],
   },
   {
@@ -27,20 +28,22 @@ const NAV_GROUPS = [
         label: 'Brands & Work',
         icon: brandsWorkIcon,
         badge: 3,
+        to: '/dashboard/brands',
       },
-      { id: 'dm-automation', label: 'DM Automation', icon: dmAutomationIcon },
+      { id: 'dm-automation', label: 'DM Automation', icon: dmAutomationIcon, to: '/dashboard/dm-automation' },
       {
         id: 'scheduling',
         label: 'Scheduling Posts',
         icon: postScheduleIcon,
+        to: '/dashboard/scheduling',
       },
     ],
   },
   {
     label: 'MORE',
     items: [
-      { id: 'wallet', label: 'Wallet & Earnings', icon: walletIcon },
-      { id: 'learn', label: 'Learn & Earn', icon: learnIcon },
+      { id: 'wallet', label: 'Wallet & Earnings', icon: walletIcon, to: '/dashboard/wallet' },
+      { id: 'learn', label: 'Learn & Earn', icon: learnIcon, to: '/dashboard/learn' },
     ],
   },
 ];
@@ -90,7 +93,6 @@ function getInitials(name, fallback = 'AK') {
  * Reusable Creator Dashboard sidebar matching C0 (alt) specification.
  */
 export function DashboardSidebar({
-  activeItem = 'bookings',
   onSelectItem,
   onOpenWebsitePreview,
   creator = {},
@@ -127,9 +129,9 @@ export function DashboardSidebar({
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenWebsitePreview}
+        <Link
+          to="/customize"
+          onClick={(event) => onOpenWebsitePreview?.(event)}
           className="box-border w-full h-[56px] px-[12px] bg-white border border-[#E2E0E6] hover:border-[#C8C5D0] rounded-[12px] flex flex-row items-center justify-between gap-[10px] transition-colors cursor-pointer"
         >
           <span className="w-[32px] h-[32px] rounded-full bg-[#2B2B2B] flex items-center justify-center font-manrope font-semibold text-[12px] leading-[16px] tracking-[0.01em] text-white shrink-0">
@@ -139,7 +141,7 @@ export function DashboardSidebar({
             creators.app/{username}
           </span>
           <ChevronRightIcon className="w-[16px] h-[16px] text-[#5F5F69] shrink-0" />
-        </button>
+        </Link>
       </div>
 
       {/* Nav Groups */}
@@ -158,40 +160,39 @@ export function DashboardSidebar({
               </span>
             </div>
 
-            {group.items.map((item) => {
-              const isActive = activeItem === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onSelectItem?.(item.id)}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`box-border w-full px-[10px] py-[9px] rounded-[8px] flex flex-row items-center justify-between gap-[10px] transition-colors cursor-pointer text-left ${
+            {group.items.map((item) => (
+              <NavLink
+                key={item.id}
+                to={item.to}
+                end={item.id !== 'bookings'}
+                onClick={(event) => onSelectItem?.(item.id, event)}
+                className={({ isActive }) =>
+                  `box-border w-full px-[10px] py-[9px] rounded-[8px] flex flex-row items-center justify-between gap-[10px] transition-colors cursor-pointer text-left ${
                     isActive
                       ? 'h-[44px] bg-white border border-[#E2E0E6]'
                       : 'h-[42px] bg-transparent border border-transparent hover:bg-white/60'
-                  }`}
-                >
-                  <span className="flex flex-row items-center gap-[10px] min-w-0">
-                    <img
-                      src={item.icon}
-                      alt=""
-                      aria-hidden="true"
-                      className="w-[16px] h-[16px] object-contain shrink-0"
-                    />
-                    <span className="font-geist font-normal text-[16px] leading-[24px] text-[#353241] truncate">
-                      {item.label}
-                    </span>
+                  }`
+                }
+              >
+                <span className="flex flex-row items-center gap-[10px] min-w-0">
+                  <img
+                    src={item.icon}
+                    alt=""
+                    aria-hidden="true"
+                    className="w-[16px] h-[16px] object-contain shrink-0"
+                  />
+                  <span className="font-geist font-normal text-[16px] leading-[24px] text-[#353241] truncate">
+                    {item.label}
                   </span>
+                </span>
 
-                  {item.badge !== undefined && (
-                    <span className="w-[18px] h-[18px] rounded-full bg-[#E5484D] flex items-center justify-center font-geist font-normal text-[12px] leading-[16px] text-white shrink-0">
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+                {item.badge !== undefined && (
+                  <span className="w-[18px] h-[18px] rounded-full bg-[#E5484D] flex items-center justify-center font-geist font-normal text-[12px] leading-[16px] text-white shrink-0">
+                    {item.badge}
+                  </span>
+                )}
+              </NavLink>
+            ))}
           </div>
         ))}
       </nav>
