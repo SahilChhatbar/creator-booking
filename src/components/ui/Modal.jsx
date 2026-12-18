@@ -24,6 +24,7 @@ const BACKDROP_CLASSES = {
   lightBlur: 'bg-white/80 backdrop-blur-[2px]',
   frosted: 'bg-white/50 backdrop-blur-[9.3px]',
   scrim: 'bg-white/[0.17]',
+  scrimDark: 'bg-[#18171D]/45',
   darkBlur: 'bg-black/40 backdrop-blur-[2px]',
   solid: 'bg-black/50',
 };

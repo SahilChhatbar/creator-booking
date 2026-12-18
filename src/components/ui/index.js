@@ -1,7 +1,9 @@
 export { AvatarPlaceholder } from './AvatarPlaceholder';
 export { AvatarUpload } from './AvatarUpload';
 export { Button } from './Button';
+export { Checkbox } from './Checkbox';
 export { ColorSwatch } from './ColorSwatch';
+export { CompactSelect } from './CompactSelect';
 export { Divider } from './Divider';
 export { IdentifierBanner } from './IdentifierBanner';
 export { ImagePlaceholder } from './ImagePlaceholder';
@@ -11,3 +13,4 @@ export { OtpInput } from './OtpInput';
 export { SelectRow } from './SelectRow';
 export { Slider } from './Slider';
 export { Textfield } from './Textfield';
+export { Toast } from './Toast';

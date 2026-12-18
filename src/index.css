@@ -7,6 +7,7 @@
   --font-figtree: "Figtree", "Inter", system-ui, -apple-system, sans-serif;
   --font-dm-sans: "DM Sans", "Inter", system-ui, -apple-system, sans-serif;
   --font-urbanist: "Urbanist", "Inter", system-ui, -apple-system, sans-serif;
+  --font-manrope: "Manrope", "Inter", system-ui, -apple-system, sans-serif;
 }
 
 @layer base {
