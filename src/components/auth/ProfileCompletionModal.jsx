@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { WarningIcon } from '../icons/AuthIcons';
 import { AvatarUpload, Button, Input, Modal } from '../ui';
 import { CropPhotoModal } from './CropPhotoModal';
@@ -8,7 +8,6 @@ const ALLOWED_MIME_TYPES = new Set(['image/png', 'image/jpeg']);
 const ALLOWED_EXTENSIONS = /\.(png|jpe?g)$/i;
 const USERNAME_PATTERN = /^[a-z0-9._-]{3,30}$/;
 const DEFAULT_TAKEN_USERNAMES = new Set([
-  'aanya',
   'maya',
   'admin',
   'creators',
@@ -59,6 +58,7 @@ export function ProfileCompletionModal({
   takenUsernames = DEFAULT_TAKEN_USERNAMES,
 }) {
   const titleId = useId();
+  const avatarInputRef = useRef(null);
   const [avatarPreview, setAvatarPreview] = useState(null);
   const [avatarError, setAvatarError] = useState('');
   const [cropSession, setCropSession] = useState(null); // { src, failed } | null
@@ -78,8 +78,6 @@ export function ProfileCompletionModal({
     firstName.trim().length > 0 &&
     lastName.trim().length > 0 &&
     cleanedUsername.length > 0;
-
-  const isMissingOrInvalidPhoto = !avatarPreview || Boolean(avatarError);
 
   const validateAvatarFile = (file) => {
     const isValidType =
@@ -160,12 +158,16 @@ export function ProfileCompletionModal({
     setFieldErrors(nextErrors);
     setUsernameSuggestions(suggestions);
 
+    if (Object.keys(nextErrors).length > 0) {
+      return;
+    }
+
     if (!avatarPreview) {
       setAvatarError((prev) => prev || 'A profile photo is required');
       return;
     }
 
-    if (avatarError || Object.keys(nextErrors).length > 0) {
+    if (avatarError) {
       return;
     }
 
@@ -199,42 +201,57 @@ export function ProfileCompletionModal({
         padding="none"
         radius="md"
         backdrop="frosted"
+        topOffset={222}
         closeOnBackdrop={!cropSession}
         closeOnEscape={!cropSession}
         ariaLabelledBy={titleId}
         className="shadow-[0px_4px_16px_rgba(0,0,0,0.06)]"
       >
-        <div className="w-full flex flex-col items-center px-6 py-10 sm:px-[40px] sm:py-[48px] gap-[24px]">
+        <div className="w-full flex flex-col items-center px-6 py-10 sm:px-10 sm:py-12 gap-6">
           <h2
             id={titleId}
-            className="font-sans font-bold text-[28px] leading-[34px] text-center text-[#353241] m-0"
+            className="font-sans font-bold text-[28px] leading-8.5 text-center text-[#353241] m-0"
           >
             Complete your profile
           </h2>
 
-          <p className="font-sans font-normal text-[14px] leading-[17px] text-center text-[#5F5F69] m-0">
+          <p className="font-sans font-normal text-[14px] leading-4.25 text-center text-[#5F5F69] m-0">
             This is how fans will see you.
           </p>
 
-          <AvatarUpload
-            size="md"
-            value={avatarPreview}
-            error={Boolean(avatarError)}
-            onValidateFile={validateAvatarFile}
-            onFileError={() => setCropSession({ src: null, failed: true })}
-            onFileSelect={(dataUrl) => {
-              setAvatarError('');
-              setCropSession({ src: dataUrl, failed: false });
-            }}
-          />
+          <div className="flex flex-col items-center gap-1.5">
+            <AvatarUpload
+              inputRef={avatarInputRef}
+              size={cropSession ? 'xs' : 'md'}
+              value={avatarPreview}
+              hideBadge={Boolean(avatarPreview)}
+              error={Boolean(avatarError)}
+              onValidateFile={validateAvatarFile}
+              onFileError={() => setCropSession({ src: null, failed: true })}
+              onFileSelect={(dataUrl) => {
+                setAvatarError('');
+                setCropSession({ src: dataUrl, failed: false });
+              }}
+            />
+
+            {avatarPreview && !cropSession && (
+              <button
+                type="button"
+                onClick={() => avatarInputRef.current?.click()}
+                className="font-sans font-medium text-[13px] leading-4 text-[#5F5F69] hover:text-[#353241] transition-colors cursor-pointer bg-transparent border-0 p-0"
+              >
+                Replace Photo
+              </button>
+            )}
+          </div>
 
           {avatarError && (
             <div
               role="alert"
-              className="flex flex-row items-center justify-center gap-[6px] text-center"
+              className="flex flex-row items-center justify-center gap-1.5 text-center"
             >
-              <WarningIcon className="w-[16px] h-[16px] shrink-0" />
-              <span className="font-sans font-normal text-[12px] leading-[15px] text-[#9C2226]">
+              <WarningIcon className="w-4 h-4 shrink-0" />
+              <span className="font-sans font-normal text-[12px] leading-3.75 text-[#9C2226]">
                 {avatarError}
               </span>
             </div>
@@ -243,9 +260,9 @@ export function ProfileCompletionModal({
           <form
             onSubmit={handleSubmit}
             noValidate
-            className="w-full self-stretch flex flex-col items-center gap-[24px]"
+            className="w-full self-stretch flex flex-col items-center gap-6"
           >
-            <div className="w-full self-stretch flex flex-row items-start gap-[12px]">
+            <div className="w-full self-stretch flex flex-row items-start gap-3">
               <Input
                 label="First Name"
                 labelVariant="compact"
@@ -298,8 +315,8 @@ export function ProfileCompletionModal({
               }}
               footer={
                 usernameSuggestions.length > 0 && (
-                  <div className="flex flex-row flex-wrap items-center gap-[8px] pt-[2px]">
-                    <span className="font-sans font-normal text-[12px] leading-[15px] text-[#73737A]">
+                  <div className="flex flex-row flex-wrap items-center gap-2">
+                    <span className="font-sans font-normal text-[12px] leading-3.75 text-[#73737A]">
                       Try:
                     </span>
                     {usernameSuggestions.map((suggestion) => (
@@ -314,7 +331,7 @@ export function ProfileCompletionModal({
                           }));
                           setUsernameSuggestions([]);
                         }}
-                        className="px-[10px] py-[4px] rounded-full bg-[#F2F2F5] hover:bg-[#E7E7EC] font-sans font-normal text-[12px] leading-[15px] text-[#17171C] border-0 cursor-pointer transition-colors"
+                        className="px-2.5 py-1 rounded-full bg-[#F2F2F5] hover:bg-[#E7E7EC] font-sans font-normal text-[12px] leading-3.75 text-[#17171C] border-0 cursor-pointer transition-colors"
                       >
                         {suggestion}
                       </button>
@@ -324,14 +341,14 @@ export function ProfileCompletionModal({
               }
             />
 
-            <p className="font-sans font-normal text-[12px] leading-[15px] text-[#6C6C77] text-center m-0">
+            <p className="font-sans font-normal text-[12px] leading-3.75 text-[#6C6C77] text-center m-0">
               creators.app/{cleanedUsername || 'username'}
             </p>
 
             <Button
               type="submit"
               variant="primary"
-              color={isMissingOrInvalidPhoto ? 'muted' : 'dark'}
+              color={avatarError ? 'muted' : 'dark'}
               size="lg"
               radius="md"
               fullWidth
@@ -351,9 +368,8 @@ export function ProfileCompletionModal({
           initialFailed={cropSession.failed}
           onCancel={() => setCropSession(null)}
           onRetry={() => {
-            if (!cropSession.src) {
-              setCropSession(null);
-            }
+            setCropSession(null);
+            avatarInputRef.current?.click();
           }}
           onSave={(croppedDataUrl) => {
             setAvatarPreview(croppedDataUrl);

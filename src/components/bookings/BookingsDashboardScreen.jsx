@@ -1,103 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
+import arrowOpenIcon from '../../assets/arrow-open.png';
 import calendarIcon from '../../assets/calendar.png';
 import crossIcon from '../../assets/cross.png';
 import dropTriangleIcon from '../../assets/drop-triangle.png';
+import globeIcon from '../../assets/globe.png';
 import phoneIcon from '../../assets/phone.png';
 import { Modal, Toast } from '../ui';
 import { DeclineRequestModal } from './DeclineRequestModal';
 import { FanRequestPanel } from './FanRequestPanel';
+import {
+  INITIAL_BOOKING_REQUESTS,
+  INITIAL_UPCOMING_CALLS,
+} from './bookingDefaults';
+import { extractStartTimeWithMeridiem } from './timeSlotUtils';
 
 const STAT_CARDS = [
   { id: 'streams', label: 'Total live streams', value: '1,000', delta: '+12 from last week' },
   { id: 'video', label: 'Total video calls', value: '1,000', delta: '+12 from last week' },
   { id: 'audio', label: 'Total audio calls', value: '1,000', delta: '+12 from last week' },
   { id: 'bookings', label: 'Total bookings', value: '1,000', delta: '+12 from last week' },
-];
-
-const INITIAL_REQUESTS = [
-  {
-    id: 'req-priya',
-    initial: 'P',
-    name: 'Priya Sharma',
-    possessivePronoun: 'her',
-    callType: 'Video',
-    duration: '30 min',
-    subtitle: '@priya.wellness · First-time booking',
-    panelSubtitle: '@priya.wellness · Fan since Aug 2026',
-    historyBadge: 'First-time booking',
-    price: '₹1,500',
-    respondIn: 'Respond in 22h',
-    when: 'Thu, Oct 8 · 4:00 – 4:30 PM',
-    slotConflict: '1 other request for this time · the first one you accept gets the slot',
-    dayLabel: 'THU',
-    dayNum: '8',
-    timeRange: '4:00 – 4:30 PM',
-    note: "Excited to chat about my wellness routine — first time booking! I'd love tips on building a morning habit.",
-  },
-  {
-    id: 'req-rohan',
-    initial: 'R',
-    name: 'Rohan Mehta',
-    possessivePronoun: 'his',
-    callType: 'Voice',
-    duration: '15 min',
-    subtitle: '@rohan.lifts · Booked 2 calls before',
-    panelSubtitle: '@rohan.lifts · Fan since May 2026',
-    historyBadge: 'Booked 2 calls before',
-    price: '₹800',
-    respondIn: 'Respond in 40h',
-    when: 'Fri, Oct 9 · 11:00 – 11:15 AM',
-    dayLabel: 'FRI',
-    dayNum: '9',
-    timeRange: '11:00 – 11:15 AM',
-    note: 'Quick fitness Q&A, following up on your last reel.',
-  },
-];
-
-const INITIAL_UPCOMING = [
-  {
-    id: 'up-kabir',
-    dayLabel: 'TODAY',
-    dayNum: '5',
-    isToday: true,
-    initial: 'K',
-    name: 'Kabir Singh',
-    timeRange: '4:00 – 4:30 PM',
-    callType: 'Video',
-    duration: '30 min',
-    price: '₹1,500',
-    startsIn: 'Starts in 8 min',
-    joinOpen: true,
-    note: 'Looking forward to feedback on my creator portfolio and brand pitch deck.',
-  },
-  {
-    id: 'up-ananya',
-    dayLabel: 'WED',
-    dayNum: '7',
-    isToday: false,
-    initial: 'A',
-    name: 'Ananya Rao',
-    timeRange: '6:00 – 6:15 PM',
-    callType: 'Voice',
-    duration: '15 min',
-    price: '₹800',
-    joinOpen: false,
-    note: 'Want to discuss content cadence and camera gear recommendations.',
-  },
-  {
-    id: 'up-meera',
-    dayLabel: 'SAT',
-    dayNum: '10',
-    isToday: false,
-    initial: 'M',
-    name: 'Meera Iyer',
-    timeRange: '12:00 – 12:30 PM',
-    callType: 'Video',
-    duration: '30 min',
-    price: '₹1,500',
-    joinOpen: false,
-    note: 'Collaborating on a skincare shoot next month.',
-  },
 ];
 
 const PAST_CALLS = [
@@ -196,17 +117,30 @@ function CallTypeIcon({ type, className = 'w-3 h-3 text-[#5F5F69]' }) {
  * C48 — Bookings status dashboard with stats, pending requests, upcoming calls, and join window.
  */
 export function BookingsDashboardScreen({
+  creator = {},
+  requests: controlledRequests,
+  onRequestsChange,
+  upcoming: controlledUpcoming,
   onManageAvailability,
   onViewBrands,
+  onOpenBookingPage,
   callPhase: controlledCallPhase,
   onCycleCallPhase,
   pendingLobbyCallId = null,
   onClearPendingLobby,
   onLobbyOpened,
   onUpcomingChange,
+  showTopStats = true,
+  showAudienceTabs = false,
+  showRightSummary = false,
+  showBookingLinkCard = false,
+  requestCardVariant,
+  showCancelAll,
 }) {
-  const [requests, setRequests] = useState(INITIAL_REQUESTS);
-  const [upcoming, setUpcoming] = useState(INITIAL_UPCOMING);
+  const [localRequests, setLocalRequests] = useState(INITIAL_BOOKING_REQUESTS);
+  const [localUpcoming, setLocalUpcoming] = useState(INITIAL_UPCOMING_CALLS);
+  const [audienceTab, setAudienceTab] = useState('fans');
+  const [copiedBookingLink, setCopiedBookingLink] = useState(false);
   const [selectedRequest, setSelectedRequest] = useState(null);
   const [decliningRequest, setDecliningRequest] = useState(null);
   const [showPastCalls, setShowPastCalls] = useState(false);
@@ -218,9 +152,31 @@ export function BookingsDashboardScreen({
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
 
+  const requests = controlledRequests ?? localRequests;
+  const upcoming = controlledUpcoming ?? localUpcoming;
+
+  const updateRequests = (updater) => {
+    const next = typeof updater === 'function' ? updater(requests) : updater;
+    if (controlledRequests === undefined) {
+      setLocalRequests(next);
+    }
+    onRequestsChange?.(next);
+  };
+
+  const updateUpcoming = (updater) => {
+    const next = typeof updater === 'function' ? updater(upcoming) : updater;
+    if (controlledUpcoming === undefined) {
+      setLocalUpcoming(next);
+    }
+    onUpcomingChange?.(next);
+  };
+
   const callPhase = controlledCallPhase ?? localCallPhase;
   const isWindowOpen = callPhase === 'window' || callPhase === 'live';
   const isCallLive = callPhase === 'live';
+  const isCompactCards =
+    (requestCardVariant ?? (isWindowOpen ? 'compact' : 'detailed')) === 'compact';
+  const shouldShowCancelAll = showCancelAll ?? callPhase === 'scheduled';
 
   useEffect(() => {
     if (controlledCallPhase !== undefined) {
@@ -267,9 +223,9 @@ export function BookingsDashboardScreen({
   };
 
   const handleAcceptRequest = (req) => {
-    setRequests((prev) => prev.filter((item) => item.id !== req.id));
+    updateRequests((prev) => prev.filter((item) => item.id !== req.id));
     setSelectedRequest((current) => (current?.id === req.id ? null : current));
-    setUpcoming((prev) => [
+    updateUpcoming((prev) => [
       ...prev,
       {
         id: `up-${req.id}`,
@@ -290,12 +246,13 @@ export function BookingsDashboardScreen({
   };
 
   const handleDeclineRequest = (req) => {
+    setSelectedRequest(null);
     setDecliningRequest(req);
   };
 
   const handleConfirmDeclineRequest = (req) => {
     const declinedIndex = requests.findIndex((item) => item.id === req.id);
-    setRequests((prev) => prev.filter((item) => item.id !== req.id));
+    updateRequests((prev) => prev.filter((item) => item.id !== req.id));
     setSelectedRequest((current) => (current?.id === req.id ? null : current));
     setDecliningRequest(null);
     const firstName = req.name.split(' ')[0];
@@ -303,7 +260,7 @@ export function BookingsDashboardScreen({
       actionLabel: 'Undo',
       duration: 6000,
       onAction: () => {
-        setRequests((prev) => {
+        updateRequests((prev) => {
           if (prev.some((item) => item.id === req.id)) return prev;
           const next = [...prev];
           const insertAt =
@@ -336,9 +293,7 @@ export function BookingsDashboardScreen({
 
   const handleCancelUpcoming = (call) => {
     setOpenMenuId(null);
-    const nextUpcoming = upcoming.filter((item) => item.id !== call.id);
-    setUpcoming(nextUpcoming);
-    onUpcomingChange?.(nextUpcoming);
+    updateUpcoming((prev) => prev.filter((item) => item.id !== call.id));
     showToast(`Cancelled call with ${call.name}`);
   };
 
@@ -350,103 +305,169 @@ export function BookingsDashboardScreen({
     setSelectedCall(null);
     closeLobby();
     setConfirmCancelAllOpen(false);
-    setUpcoming([]);
-    onUpcomingChange?.([]);
+    updateUpcoming([]);
     showToast(
       `Cancelled ${cancelledCount} upcoming ${cancelledCount === 1 ? 'call' : 'calls'} · Refunds issued`,
       {
         actionLabel: 'Undo',
         duration: 6000,
         onAction: () => {
-          setUpcoming(previousUpcoming);
-          onUpcomingChange?.(previousUpcoming);
+          updateUpcoming(previousUpcoming);
           showToast(`Restored ${cancelledCount} upcoming ${cancelledCount === 1 ? 'call' : 'calls'}`);
         },
       },
     );
   };
 
+  const handleCopyBookingLink = async () => {
+    const handleSlug = creator.username || 'aisha';
+    try {
+      await navigator.clipboard?.writeText(`https://creator.link/${handleSlug}`);
+    } catch {
+      // Clipboard unavailable in restricted contexts.
+    }
+    setCopiedBookingLink(true);
+    window.setTimeout(() => setCopiedBookingLink(false), 1800);
+  };
+
   const nextCall = upcoming[0] || null;
+  const handleSlug = creator.username || 'aisha';
+  const showTabsSection = showAudienceTabs && !showTopStats;
+  const bodyTopClass = showTopStats
+    ? 'mt-8'
+    : showTabsSection
+      ? 'mt-6'
+      : 'mt-8';
 
   return (
     <div className="min-h-full bg-white">
-      <div className="mx-auto flex max-w-[1180px] flex-col gap-7 px-7 pt-8 pb-14 lg:px-10">
+      <div className="mx-auto flex w-full max-w-293.5 flex-col px-5 pt-8 pb-12 sm:pl-8.25 sm:pr-9.75">
         {/* Header */}
-        <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <header className="flex min-h-13.75 flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <h1 className="font-sans text-[24px] leading-[31px] font-semibold tracking-[-0.02em] text-[#18171D]">
+            <h1 className="font-sans text-[24px] leading-7.75 font-semibold tracking-[-0.02em] text-[#18171D]">
               Bookings
             </h1>
-            <p className="mt-1 font-sans text-[14px] leading-[18px] text-[#5F5F69]">
+            <p className="mt-1 font-sans text-[14px] leading-4.5 text-[#5F5F69]">
               Manage 1:1 call requests from fans and brands, and your upcoming calls.
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={onManageAvailability}
-            className="inline-flex h-[42px] shrink-0 items-center justify-center gap-2 rounded-[10px] border border-[#E2E0E6] bg-white px-[18px] font-sans text-[14px] leading-[18px] font-semibold text-[#18171D] transition-colors hover:bg-[#FAFAF8]"
-          >
-            <img
-              src={calendarIcon}
-              alt=""
-              aria-hidden="true"
-              className="h-[16px] w-[16px] object-contain"
-            />
-            <span>Manage availability &amp; Pricing</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onManageAvailability}
+              className="inline-flex h-10.5 shrink-0 items-center justify-center gap-2 rounded-[10px] border border-[#E2E0E6] bg-white px-4.5 font-sans text-[14px] leading-4.5 font-semibold text-[#18171D] transition-colors hover:bg-[#FAFAF8]"
+            >
+              <img
+                src={calendarIcon}
+                alt=""
+                aria-hidden="true"
+                className="h-4 w-4 object-contain"
+              />
+              <span>Manage availability &amp; Pricing</span>
+            </button>
+
+            {showAudienceTabs && (
+              <button
+                type="button"
+                onClick={() => showToast('Brand call scheduler opened')}
+                className="inline-flex h-10 min-w-51.25 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#18171D] px-4.5 font-sans text-[14px] leading-4.5 font-semibold text-white transition-colors hover:bg-[#2E2D36]"
+              >
+                <span>Schedule a brand call</span>
+              </button>
+            )}
+          </div>
         </header>
 
         {/* Stats Row */}
-        <div className="flex flex-col gap-6 border-b border-[#EDEDED] pb-6">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {STAT_CARDS.map((stat) => (
-              <div
-                key={stat.id}
-                className="flex flex-col gap-4 rounded-[7px] border border-[#EDEDED] bg-white px-2.5 pt-2.5 pb-5"
-              >
-                <div className="flex items-start gap-2 rounded-[4px] bg-[#F5F5F5] p-2">
-                  <span className="mt-0.5 inline-flex h-[19px] w-[19px] shrink-0 items-center justify-center rounded-[4px] bg-[#E5DEEB]">
-                    <BroadcastIcon />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-sans text-[14px] leading-[20px] text-[#757575]">
-                      {stat.label}
-                    </p>
-                    <p className="mt-0.5 font-sans text-[18px] leading-[24px] font-semibold text-black">
-                      {stat.value}
-                    </p>
+        {showTopStats && (
+          <div className="mt-8 flex flex-col gap-6 border-b border-[#EDEDED] pb-6">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
+              {STAT_CARDS.map((stat) => (
+                <div
+                  key={stat.id}
+                  className="box-border flex h-33.5 flex-col justify-between rounded-[7px] border border-[#EDEDED] bg-white px-2.5 pt-2.5 pb-6"
+                >
+                  <div className="flex h-16 items-start gap-1.25 rounded-sm bg-[#F5F5F5] p-1.5">
+                    <span className="mt-0.5 inline-flex h-4.75 w-4.75 shrink-0 items-center justify-center rounded-sm bg-[#E5DEEB]">
+                      <BroadcastIcon />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-sans text-[15px] leading-5.25 text-[#757575]">
+                        {stat.label}
+                      </p>
+                      <p className="mt-0.75 font-sans text-[18px] leading-6 font-semibold text-black">
+                        {stat.value}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 px-0.5">
+                    <TrendUpIcon />
+                    <span className="font-sans text-[14px] leading-5 font-medium text-[#339933]">
+                      {stat.delta}
+                    </span>
                   </div>
                 </div>
-
-                <div className="flex items-center gap-1.5 px-0.5">
-                  <TrendUpIcon />
-                  <span className="font-sans text-[14px] leading-[20px] font-medium text-[#339933]">
-                    {stat.delta}
-                  </span>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
+        )}
+
+        {/* Brands / Fans Tabs */}
+        {showAudienceTabs && (
+          <div
+            role="tablist"
+            aria-label="Booking requests audience"
+            className="mt-6 inline-flex h-10.5 self-start items-center gap-1 rounded-xl border border-[#E2E0E6] bg-white p-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={audienceTab === 'brands'}
+              onClick={() => setAudienceTab('brands')}
+              className={`inline-flex h-8.5 items-center justify-center rounded-[9px] px-4.5 font-sans text-[14px] leading-4.5 transition-colors ${
+                audienceTab === 'brands'
+                  ? 'bg-[#18171D] font-semibold text-white'
+                  : 'font-medium text-[#5F5F69] hover:text-[#18171D]'
+              }`}
+            >
+              Brands
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={audienceTab === 'fans'}
+              onClick={() => setAudienceTab('fans')}
+              className={`inline-flex h-8.5 items-center justify-center rounded-[9px] px-4.5 font-sans text-[14px] leading-4.5 transition-colors ${
+                audienceTab === 'fans'
+                  ? 'bg-[#18171D] font-semibold text-white'
+                  : 'font-medium text-[#5F5F69] hover:text-[#18171D]'
+              }`}
+            >
+              Fans
+            </button>
+          </div>
+        )}
 
         {/* Body */}
-        <div className="flex flex-col items-start gap-6 xl:flex-row">
+        <div className={`${bodyTopClass} flex w-full flex-col items-start gap-6 xl:flex-row`}>
           {/* Left Column */}
-          <div className="flex w-full min-w-0 flex-1 flex-col gap-6">
+          <div className="flex w-full min-w-0 flex-1 flex-col xl:max-w-184.5">
             {/* Past calls toggle */}
-            <div className="flex items-center justify-end">
+            <div className="flex h-4.25 items-center justify-end">
               <button
                 type="button"
                 onClick={() => setShowPastCalls((prev) => !prev)}
-                className="inline-flex items-center gap-1 font-sans text-[13px] leading-[17px] font-medium text-[#353241] transition-colors hover:text-[#18171D]"
+                className="inline-flex items-center gap-1 font-sans text-[13px] leading-4.25 font-medium text-[#353241] transition-colors hover:text-[#18171D]"
               >
                 <span>{showPastCalls ? 'Hide past calls' : 'Past calls'}</span>
                 <img
                   src={dropTriangleIcon}
                   alt=""
                   aria-hidden="true"
-                  className={`h-[10px] w-[10px] object-contain transition-transform ${
+                  className={`h-2.5 w-2.5 object-contain transition-transform ${
                     showPastCalls ? 'rotate-0' : '-rotate-90'
                   }`}
                 />
@@ -455,7 +476,7 @@ export function BookingsDashboardScreen({
 
             {showPastCalls && (
               <section className="rounded-[14px] border border-[#E2E0E6] bg-[#FAFAF8] p-4">
-                <h2 className="font-sans text-[11px] leading-[14px] font-semibold tracking-[0.6px] text-[#5F5F69] uppercase">
+                <h2 className="font-sans text-[11px] leading-3.5 font-semibold tracking-[0.6px] text-[#5F5F69] uppercase">
                   Past calls
                 </h2>
                 <div className="mt-3 divide-y divide-[#E2E0E6]">
@@ -487,142 +508,156 @@ export function BookingsDashboardScreen({
             )}
 
             {/* NEEDS YOUR RESPONSE */}
-            <section className="flex flex-col gap-3">
+            <section className="mt-5 flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <h2 className="font-sans text-[11px] leading-[14px] font-semibold tracking-[0.6px] text-[#5F5F69] uppercase">
+                  <h2 className="font-sans text-[11px] leading-3.5 font-semibold tracking-[0.6px] text-[#5F5F69] uppercase">
                     NEEDS YOUR RESPONSE
                   </h2>
-                  <span className="inline-flex h-[18px] min-w-[22px] items-center justify-center rounded-full bg-[#F5F6F9] px-[7px] font-sans text-[11px] font-semibold text-[#18171D]">
-                    {requests.length}
+                  <span className="inline-flex h-4.5 min-w-5.5 items-center justify-center rounded-full bg-[#F5F6F9] px-1.75 font-sans text-[11px] font-semibold text-[#18171D]">
+                    {audienceTab === 'brands' && showAudienceTabs ? 0 : requests.length}
                   </span>
                 </div>
-                <span className="font-sans text-[12px] leading-[16px] text-[#8A8A96]">
+                <span className="font-sans text-[12px] leading-4 text-[#8A8A96]">
                   Unanswered requests expire after 48h, or 2h before the call
                 </span>
               </div>
 
-              {requests.length === 0 ? (
+              {audienceTab === 'brands' && showAudienceTabs ? (
+                <div className="rounded-[14px] border border-[#E2E0E6] bg-[#FAFAF8] px-5 py-6 text-center font-sans text-[13px] text-[#5F5F69]">
+                  Your AI agent is handling active brand outreach — Zomato and Lenskart briefs are ready under Brands &amp; Work.
+                </div>
+              ) : requests.length === 0 ? (
                 <div className="rounded-[14px] border border-[#E2E0E6] bg-[#FAFAF8] px-5 py-6 text-center font-sans text-[13px] text-[#5F5F69]">
                   You&apos;re all caught up — no pending call requests right now.
                 </div>
               ) : (
-                requests.map((req) => {
-                  const isPanelOpen = selectedRequest?.id === req.id;
-                  return (
-                    <article
-                      key={req.id}
-                      className={`flex flex-col gap-3.5 rounded-[14px] bg-white p-5 transition-colors ${
-                        isPanelOpen
-                          ? 'border-2 border-[#18171D]'
-                          : 'border border-[#E2E0E6]'
-                      }`}
-                    >
-                      <div className="flex items-start gap-2.5">
-                        <span className="mt-0.5 inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full bg-[#F5F6F9] font-sans text-[13px] font-semibold text-[#353241]">
-                          {req.initial}
-                        </span>
+                <div className="flex flex-col gap-2.5">
+                  {requests.map((req) => {
+                    const isPanelOpen = selectedRequest?.id === req.id;
+                    return (
+                      <article
+                        key={req.id}
+                        className={`box-border flex flex-col justify-between rounded-[14px] bg-white px-5 py-4.5 transition-colors ${
+                          isCompactCards
+                            ? 'min-h-43 gap-3'
+                            : req.slotConflict
+                              ? 'min-h-50.5 gap-2.5'
+                              : 'min-h-43 gap-2.5'
+                        } ${
+                          isPanelOpen
+                            ? 'border-2 border-[#18171D]'
+                            : 'border border-[#E2E0E6]'
+                        }`}
+                      >
+                        <div className="flex items-start gap-2.5">
+                          <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F5F6F9] font-sans text-[13px] font-semibold text-[#353241]">
+                            {req.initial}
+                          </span>
 
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="font-sans text-[15px] leading-[20px] font-semibold text-[#18171D]">
-                              {req.name}
-                            </h3>
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 font-sans text-[11px] leading-[14px] font-medium text-[#353241] border border-[#EFEFF2]">
-                              <CallTypeIcon type={req.callType} className="h-[12px] w-[12px] text-[#353241]" />
-                              <span>
-                                {req.callType} · {req.duration}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="font-sans text-[15px] leading-5 font-semibold text-[#18171D]">
+                                {req.name}
+                              </h3>
+                              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-0.5 font-sans text-[11px] leading-3.5 font-medium text-[#353241] border border-[#EFEFF2]">
+                                <CallTypeIcon type={req.callType} className="h-3 w-3 text-[#353241]" />
+                                <span>
+                                  {req.callType} · {req.duration}
+                                </span>
                               </span>
+                            </div>
+                            <p className="mt-0.5 font-sans text-[13px] leading-4.25 text-[#5F5F69]">
+                              {req.subtitle}
+                            </p>
+                          </div>
+
+                          <div className="flex shrink-0 flex-col items-end gap-1.5">
+                            <span className="font-sans text-[15px] leading-5 font-semibold text-[#18171D]">
+                              {req.price}
+                            </span>
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF4E5] px-2.5 py-1 font-sans text-[11px] leading-3.5 font-medium text-[#B06810]">
+                              <ClockIcon className="h-2.75 w-2.75 text-[#B06810]" />
+                              <span>{req.respondIn}</span>
                             </span>
                           </div>
-                          <p className="mt-0.5 font-sans text-[13px] leading-[17px] text-[#5F5F69]">
-                            {req.subtitle}
-                          </p>
                         </div>
 
-                        <div className="flex shrink-0 flex-col items-end gap-1.5">
-                          <span className="font-sans text-[15px] leading-[20px] font-semibold text-[#18171D]">
-                            {req.price}
-                          </span>
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF4E5] px-2.5 py-1 font-sans text-[11px] leading-[14px] font-medium text-[#B06810]">
-                            <ClockIcon className="h-[11px] w-[11px] text-[#B06810]" />
-                            <span>{req.respondIn}</span>
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col gap-2">
-                        <div className="flex items-center gap-1.5">
-                          <img
-                            src={calendarIcon}
-                            alt=""
-                            aria-hidden="true"
-                            className="h-[14px] w-[14px] object-contain opacity-80"
-                          />
-                          <span className="font-sans text-[13px] leading-[17px] font-medium text-[#353241]">
-                            {req.when}
-                          </span>
-                        </div>
-
-                        {req.slotConflict && (
-                          <div className="inline-flex w-fit items-center gap-1.5 rounded-[6px] bg-[#F5F6F9] px-2 py-1">
-                            <ClockIcon className="h-[11px] w-[11px] shrink-0 text-[#353241]" />
-                            <span className="font-sans text-[11px] leading-[14px] font-medium text-[#353241]">
-                              {req.slotConflict}
+                        <div className="flex flex-col gap-1">
+                          <div className="flex items-center gap-1.5">
+                            <img
+                              src={calendarIcon}
+                              alt=""
+                              aria-hidden="true"
+                              className="h-3.5 w-3.5 object-contain opacity-80"
+                            />
+                            <span className="font-sans text-[13px] leading-4.25 font-medium text-[#353241]">
+                              {req.when}
                             </span>
                           </div>
-                        )}
 
-                        <p className="truncate font-sans text-[13px] leading-[19px] text-[#5F5F69]">
-                          &ldquo;{req.note}&rdquo;
-                        </p>
-                      </div>
+                          {!isCompactCards && req.slotConflict && (
+                            <div className="inline-flex w-fit items-center gap-1.5 rounded-md bg-[#F5F6F9] px-2 py-0.5">
+                              <ClockIcon className="h-2.75 w-2.75 shrink-0 text-[#353241]" />
+                              <span className="font-sans text-[11px] leading-3.5 font-medium text-[#353241]">
+                                {req.slotConflict}
+                              </span>
+                            </div>
+                          )}
 
-                      <div className="flex items-center justify-between gap-2.5 pt-0.5">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedRequest(req)}
-                          className="inline-flex items-center gap-1 font-sans text-[13px] leading-[17px] font-medium text-[#353241] hover:text-[#18171D]"
-                        >
-                          <span>View details</span>
-                          <img
-                            src={dropTriangleIcon}
-                            alt=""
-                            aria-hidden="true"
-                            className="h-[10px] w-[10px] -rotate-90 object-contain"
-                          />
-                        </button>
-
-                        <div className="flex items-center gap-2.5">
-                          <button
-                            type="button"
-                            onClick={() => handleDeclineRequest(req)}
-                            className="inline-flex h-[35px] items-center justify-center rounded-[10px] border border-[#E2E0E6] bg-white px-[14px] font-sans text-[13px] leading-[17px] font-semibold text-[#18171D] transition-colors hover:bg-[#FAFAF8]"
-                          >
-                            Decline
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleAcceptRequest(req)}
-                            className="inline-flex h-[35px] items-center justify-center rounded-[10px] bg-[#18171D] px-[14px] font-sans text-[13px] leading-[17px] font-semibold text-white transition-colors hover:bg-[#2E2D36]"
-                          >
-                            Accept
-                          </button>
+                          {!isCompactCards && req.note && (
+                            <p className="truncate font-sans text-[13px] leading-4.25 text-[#5F5F69]">
+                              &ldquo;{req.note}&rdquo;
+                            </p>
+                          )}
                         </div>
-                      </div>
-                    </article>
-                  );
-                })
+
+                        <div className="flex items-center justify-between gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedRequest(req)}
+                            className="inline-flex items-center gap-1 font-sans text-[13px] leading-4.25 font-medium text-[#353241] hover:text-[#18171D]"
+                          >
+                            <span>View details</span>
+                            <img
+                              src={dropTriangleIcon}
+                              alt=""
+                              aria-hidden="true"
+                              className="h-2.5 w-2.5 -rotate-90 object-contain"
+                            />
+                          </button>
+
+                          <div className="flex items-center gap-2.5">
+                            <button
+                              type="button"
+                              onClick={() => handleDeclineRequest(req)}
+                              className="inline-flex h-8.75 items-center justify-center rounded-[10px] border border-[#E2E0E6] bg-white px-3.5 font-sans text-[13px] leading-4.25 font-semibold text-[#18171D] transition-colors hover:bg-[#FAFAF8]"
+                            >
+                              Decline
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleAcceptRequest(req)}
+                              className="inline-flex h-8.75 items-center justify-center rounded-[10px] bg-[#18171D] px-3.5 font-sans text-[13px] leading-4.25 font-semibold text-white transition-colors hover:bg-[#2E2D36]"
+                            >
+                              Accept
+                            </button>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
               )}
             </section>
 
             {/* UPCOMING */}
-            <section className="flex flex-col gap-3">
+            <section className="mt-6 flex flex-col gap-3">
               <div className="flex items-center gap-2">
-                <h2 className="font-sans text-[11px] leading-[14px] font-semibold tracking-[0.6px] text-[#5F5F69] uppercase">
+                <h2 className="font-sans text-[11px] leading-3.5 font-semibold tracking-[0.6px] text-[#5F5F69] uppercase">
                   UPCOMING
                 </h2>
-                <span className="inline-flex h-[18px] min-w-[22px] items-center justify-center rounded-full bg-[#F5F6F9] px-[7px] font-sans text-[11px] font-semibold text-[#18171D]">
+                <span className="inline-flex h-4.5 min-w-5.5 items-center justify-center rounded-full bg-[#F5F6F9] px-1.75 font-sans text-[11px] font-semibold text-[#18171D]">
                   {upcoming.length}
                 </span>
               </div>
@@ -640,19 +675,19 @@ export function BookingsDashboardScreen({
                     >
                       {/* Date Badge */}
                       <div
-                        className={`flex h-[54px] w-[56px] shrink-0 flex-col items-center justify-center rounded-[10px] ${
+                        className={`flex h-13.5 w-14 shrink-0 flex-col items-center justify-center rounded-[10px] ${
                           call.isToday ? 'bg-[#18171D]' : 'bg-[#F5F6F9]'
                         }`}
                       >
                         <span
-                          className={`font-sans text-[10px] leading-[13px] font-semibold tracking-[0.5px] ${
+                          className={`font-sans text-[10px] leading-3.25 font-semibold tracking-[0.5px] ${
                             call.isToday ? 'text-[#C8C7D0]' : 'text-[#8A8A96]'
                           }`}
                         >
                           {call.dayLabel}
                         </span>
                         <span
-                          className={`font-sans text-[18px] leading-[23px] font-semibold ${
+                          className={`font-sans text-[18px] leading-5.75 font-semibold ${
                             call.isToday ? 'text-white' : 'text-[#18171D]'
                           }`}
                         >
@@ -661,16 +696,16 @@ export function BookingsDashboardScreen({
                       </div>
 
                       {/* Who + Info */}
-                      <div className="flex min-w-[200px] flex-1 items-start gap-2.5">
-                        <span className="mt-0.5 inline-flex h-[24px] w-[24px] shrink-0 items-center justify-center rounded-full bg-[#F5F6F9] font-sans text-[13px] font-semibold text-[#353241]">
+                      <div className="flex min-w-50 flex-1 items-start gap-2.5">
+                        <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F5F6F9] font-sans text-[13px] font-semibold text-[#353241]">
                           {call.initial}
                         </span>
                         <div className="min-w-0">
-                          <p className="font-sans text-[14px] leading-[18px] font-semibold text-[#18171D]">
+                          <p className="font-sans text-[14px] leading-4.5 font-semibold text-[#18171D]">
                             {call.name}
                           </p>
-                          <p className="mt-1 flex items-center gap-1.5 font-sans text-[13px] leading-[17px] text-[#5F5F69]">
-                            <CallTypeIcon type={call.callType} className="h-[13px] w-[13px] shrink-0 text-[#5F5F69]" />
+                          <p className="mt-1 flex items-center gap-1.5 font-sans text-[13px] leading-4.25 text-[#5F5F69]">
+                            <CallTypeIcon type={call.callType} className="h-3.25 w-3.25 shrink-0 text-[#5F5F69]" />
                             <span className="truncate">
                               {call.timeRange} · {call.callType} · {call.duration} · {call.price}
                             </span>
@@ -685,7 +720,7 @@ export function BookingsDashboardScreen({
                             type="button"
                             onClick={cycleCallPhase}
                             title="Cycle call status (2h 15m → 8 min → Live)"
-                            className={`inline-flex h-[28px] items-center gap-1.5 rounded-full px-2.5 font-sans text-[12px] leading-[16px] font-medium transition-colors ${
+                            className={`inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 font-sans text-[12px] leading-4 font-medium transition-colors ${
                               isCallLive
                                 ? 'bg-[#FFEBEB] text-[#BE2828]'
                                 : isWindowOpen
@@ -695,17 +730,17 @@ export function BookingsDashboardScreen({
                           >
                             {isCallLive ? (
                               <>
-                                <span className="h-[6px] w-[6px] rounded-full bg-[#D94848]" />
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#D94848]" />
                                 <span>Live</span>
                               </>
                             ) : isWindowOpen ? (
                               <>
-                                <ClockIcon className="h-[12px] w-[12px] text-[#2E9260]" />
+                                <ClockIcon className="h-3 w-3 text-[#2E9260]" />
                                 <span>{call.startsIn}</span>
                               </>
                             ) : (
                               <>
-                                <ClockIcon className="h-[12px] w-[12px] text-[#353241]" />
+                                <ClockIcon className="h-3 w-3 text-[#353241]" />
                                 <span>Starts in 2h 15m</span>
                               </>
                             )}
@@ -717,13 +752,13 @@ export function BookingsDashboardScreen({
                             <button
                               type="button"
                               onClick={() => openLobby(call)}
-                              className={`inline-flex h-[33px] items-center justify-center gap-2 rounded-[10px] px-3.5 font-sans text-[13px] leading-[17px] font-semibold text-white transition-colors ${
+                              className={`inline-flex h-8.25 items-center justify-center gap-2 rounded-[10px] px-3.5 font-sans text-[13px] leading-4.25 font-semibold text-white transition-colors ${
                                 isCallLive
                                   ? 'bg-[#D94848] hover:bg-[#C33B3B]'
                                   : 'bg-[#18171D] hover:bg-[#2E2D36]'
                               }`}
                             >
-                              <VideoCameraIcon className="h-[14px] w-[14px] text-white" />
+                              <VideoCameraIcon className="h-3.5 w-3.5 text-white" />
                               <span>{isCallLive ? 'Join now' : 'Join'}</span>
                             </button>
                           ) : null
@@ -731,7 +766,7 @@ export function BookingsDashboardScreen({
                           <button
                             type="button"
                             onClick={() => setSelectedCall(call)}
-                            className="inline-flex h-[35px] items-center justify-center rounded-[10px] border border-[#E2E0E6] bg-white px-3.5 font-sans text-[13px] leading-[17px] font-semibold text-[#18171D] transition-colors hover:bg-[#FAFAF8]"
+                            className="inline-flex h-8.75 items-center justify-center rounded-[10px] border border-[#E2E0E6] bg-white px-3.5 font-sans text-[13px] leading-4.25 font-semibold text-[#18171D] transition-colors hover:bg-[#FAFAF8]"
                           >
                             Details
                           </button>
@@ -745,27 +780,27 @@ export function BookingsDashboardScreen({
                               current === call.id ? null : call.id,
                             )
                           }
-                          className="inline-flex h-[34px] w-[34px] items-center justify-center rounded-[8px] font-sans text-[16px] font-bold text-[#353241] transition-colors hover:bg-[#F5F6F9]"
+                          className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-lg font-sans text-[16px] font-bold text-[#353241] transition-colors hover:bg-[#F5F6F9]"
                         >
                           ⋯
                         </button>
 
                         {openMenuId === call.id && (
-                          <div className="absolute top-[calc(100%+6px)] right-0 z-30 w-[160px] rounded-[10px] border border-[#E2E0E6] bg-white p-1.5 shadow-[0px_8px_24px_rgba(0,0,0,0.14)]">
+                          <div className="absolute top-[calc(100%+6px)] right-0 z-30 w-40 rounded-[10px] border border-[#E2E0E6] bg-white p-1.5 shadow-[0px_8px_24px_rgba(0,0,0,0.14)]">
                             <button
                               type="button"
                               onClick={() => {
                                 setOpenMenuId(null);
                                 setSelectedCall(call);
                               }}
-                              className="w-full rounded-[6px] px-2.5 py-1.5 text-left font-sans text-[13px] font-medium text-[#18171D] hover:bg-[#F5F6F9]"
+                              className="w-full rounded-md px-2.5 py-1.5 text-left font-sans text-[13px] font-medium text-[#18171D] hover:bg-[#F5F6F9]"
                             >
                               View details
                             </button>
                             <button
                               type="button"
                               onClick={() => handleCancelUpcoming(call)}
-                              className="w-full rounded-[6px] px-2.5 py-1.5 text-left font-sans text-[13px] font-medium text-[#DB332E] hover:bg-[#FFF5F5]"
+                              className="w-full rounded-md px-2.5 py-1.5 text-left font-sans text-[13px] font-medium text-[#DB332E] hover:bg-[#FFF5F5]"
                             >
                               Cancel call
                             </button>
@@ -777,14 +812,14 @@ export function BookingsDashboardScreen({
                 </div>
               )}
 
-              {upcoming.length > 0 && (
-                <div className="mt-2 flex justify-center">
+              {shouldShowCancelAll && upcoming.length > 0 && (
+                <div className="mt-8 flex justify-center">
                   <button
                     type="button"
                     onClick={() => setConfirmCancelAllOpen(true)}
-                    className="inline-flex h-[49px] items-center justify-center rounded-[12px] border border-[#E2E0E6] bg-[#E5484D] p-[6px] transition-colors hover:bg-[#D43B40]"
+                    className="inline-flex h-12.25 min-w-50 items-center justify-center rounded-xl border border-[#E2E0E6] bg-[#E5484D] p-1.5 transition-colors hover:bg-[#D43B40]"
                   >
-                    <span className="inline-flex h-[35px] min-w-[186px] items-center justify-center rounded-[8px] px-2.5 font-sans text-[13px] leading-[17px] font-medium text-white">
+                    <span className="inline-flex h-8.75 min-w-46.5 items-center justify-center rounded-lg px-2.5 font-sans text-[13px] leading-4.25 font-medium text-white">
                       Cancel all upcoming calls
                     </span>
                   </button>
@@ -794,12 +829,55 @@ export function BookingsDashboardScreen({
           </div>
 
           {/* Right Column */}
-          <div className="flex w-full shrink-0 flex-col gap-4 xl:w-[340px]">
+          <div className="flex w-full shrink-0 flex-col gap-4 xl:w-85">
+            {/* Summary Stat Cards (14 / 16) */}
+            {showRightSummary && (
+              <div className="flex flex-col gap-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="box-border flex h-34.75 flex-col justify-between rounded-[14px] border border-[#E2E0E6] bg-white p-4">
+                    <p className="font-sans text-[13px] leading-4.25 font-medium text-[#5F5F69]">
+                      Needs your response
+                    </p>
+                    <p className="font-sans text-[26px] leading-7.75 font-semibold text-[#18171D]">
+                      03
+                    </p>
+                    <p className="font-sans text-[11px] leading-3.75 text-[#5F5F69]">
+                      2 from fans · 2 from brands
+                    </p>
+                  </div>
+
+                  <div className="box-border flex h-34.75 flex-col justify-between rounded-[14px] border border-[#E2E0E6] bg-white p-4">
+                    <p className="font-sans text-[13px] leading-4.25 font-medium text-[#5F5F69]">
+                      Upcoming this week
+                    </p>
+                    <p className="font-sans text-[26px] leading-7.75 font-semibold text-[#18171D]">
+                      05
+                    </p>
+                    <p className="font-sans text-[11px] leading-3.75 text-[#5F5F69]">
+                      Next: Today, 4:00 PM
+                    </p>
+                  </div>
+                </div>
+
+                <div className="box-border flex h-30.5 flex-col justify-between rounded-[14px] border border-[#E2E0E6] bg-white p-5">
+                  <p className="font-sans text-[13px] leading-4.25 font-medium text-[#5F5F69]">
+                    Earned from calls · Oct
+                  </p>
+                  <p className="font-sans text-[26px] leading-7.75 font-semibold text-[#18171D]">
+                    ₹24,300
+                  </p>
+                  <p className="font-sans text-[12px] leading-4 text-[#5F5F69]">
+                    +18% vs September
+                  </p>
+                </div>
+              </div>
+            )}
+
             {/* Next Call Card */}
             {nextCall && (
-              <section className="flex flex-col gap-3.5 rounded-[14px] bg-[#18171D] p-5 text-white">
+              <section className="box-border flex h-47.75 flex-col justify-between rounded-[14px] bg-[#18171D] p-5 text-white">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center rounded-full bg-[#2E2D34] px-2.5 py-1 font-sans text-[11px] leading-[14px] font-medium text-[#C8C7D0]">
+                  <span className="inline-flex items-center rounded-full bg-[#2E2D34] px-2.5 py-1 font-sans text-[11px] leading-3.5 font-medium text-[#C8C7D0]">
                     {nextCall.joinOpen && isCallLive ? 'Live now' : 'Next call'}
                   </span>
                   <button
@@ -807,7 +885,7 @@ export function BookingsDashboardScreen({
                     onClick={() => {
                       if (nextCall.joinOpen) cycleCallPhase();
                     }}
-                    className="font-sans text-[12px] leading-[16px] font-medium text-[#C8C7D0] hover:text-white"
+                    className="font-sans text-[12px] leading-4 font-medium text-[#C8C7D0] hover:text-white"
                   >
                     {nextCall.joinOpen
                       ? isCallLive
@@ -820,16 +898,16 @@ export function BookingsDashboardScreen({
                 </div>
 
                 <div className="flex items-center gap-3">
-                  <span className="inline-flex h-[40px] w-[40px] shrink-0 items-center justify-center rounded-full bg-[#2E2D34] font-sans text-[15px] font-semibold text-white">
+                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#2E2D34] font-sans text-[15px] font-semibold text-white">
                     {nextCall.initial}
                   </span>
                   <div className="min-w-0">
-                    <p className="truncate font-sans text-[15px] leading-[20px] font-semibold text-white">
+                    <p className="truncate font-sans text-[15px] leading-5 font-semibold text-white">
                       {nextCall.name}
                     </p>
-                    <p className="mt-0.5 truncate font-sans text-[12px] leading-[16px] text-[#C8C7D0]">
+                    <p className="mt-0.5 truncate font-sans text-[12px] leading-4 text-[#C8C7D0]">
                       {nextCall.isToday ? 'Today' : `${nextCall.dayLabel} ${nextCall.dayNum}`} ·{' '}
-                      {nextCall.timeRange.split('–')[0].trim()} · {nextCall.callType} · {nextCall.duration}
+                      {extractStartTimeWithMeridiem(nextCall.timeRange)} · {nextCall.callType} · {nextCall.duration}
                     </p>
                   </div>
                 </div>
@@ -845,7 +923,7 @@ export function BookingsDashboardScreen({
                       showToast('Join window opens 10 minutes before the call at 3:50 PM');
                     }
                   }}
-                  className={`inline-flex h-[35px] w-full items-center justify-center rounded-[10px] px-3.5 font-sans text-[13px] leading-[17px] font-semibold transition-colors ${
+                  className={`inline-flex h-8.75 w-full items-center justify-center rounded-[10px] px-3.5 font-sans text-[13px] leading-4.25 font-semibold transition-colors ${
                     nextCall.joinOpen && isCallLive
                       ? 'bg-[#D94848] text-white hover:bg-[#C33B3B]'
                       : nextCall.joinOpen && isWindowOpen
@@ -864,7 +942,7 @@ export function BookingsDashboardScreen({
                     : 'View details'}
                 </button>
 
-                <p className="font-sans text-[11px] leading-[15px] text-[#8A8A96]">
+                <p className="font-sans text-[11px] leading-3.75 text-[#8A8A96]">
                   {nextCall.joinOpen
                     ? isCallLive
                       ? `${nextCall.name.split(' ')[0]} is waiting for you.`
@@ -877,25 +955,72 @@ export function BookingsDashboardScreen({
             )}
 
             {/* AI Banner */}
-            <section className="flex items-center gap-3 rounded-[12px] border border-[#E2E0E6] bg-white px-4 py-3">
+            <section className="flex min-h-15 items-center gap-3 rounded-xl border border-[#E2E0E6] bg-white px-4 py-3">
               <SparkleIcon />
-              <p className="min-w-0 flex-1 font-sans text-[13px] leading-[17px] font-medium text-[#18171D]">
+              <p className="min-w-0 flex-1 font-sans text-[13px] leading-4.25 font-medium text-[#18171D]">
                 Your AI agent spoke with 2 brands — Zomato and Lenskart
               </p>
               <button
                 type="button"
                 onClick={onViewBrands}
-                className="inline-flex shrink-0 items-center gap-1 font-sans text-[13px] leading-[17px] font-semibold text-[#18171D] hover:underline"
+                className="inline-flex shrink-0 items-center gap-1 font-sans text-[13px] leading-4.25 font-semibold text-[#18171D] hover:underline"
               >
                 <span>View all</span>
                 <img
                   src={dropTriangleIcon}
                   alt=""
                   aria-hidden="true"
-                  className="h-[10px] w-[10px] -rotate-90 object-contain"
+                  className="h-2.5 w-2.5 -rotate-90 object-contain"
                 />
               </button>
             </section>
+
+            {/* Your booking link card (15) */}
+            {showBookingLinkCard && (
+              <section className="box-border flex min-h-52.5 flex-col gap-3 rounded-[14px] border border-[#E2E0E6] bg-white p-5">
+                <h2 className="font-sans text-[14px] leading-4.5 font-semibold text-[#18171D]">
+                  Your booking link
+                </h2>
+                <p className="font-sans text-[12px] leading-4.25 text-[#5F5F69]">
+                  One link for everyone — bio, stories, emails, media kit. Fans and brands book from the same hours and tell us who they are when booking.
+                </p>
+
+                <div className="flex items-center justify-between gap-2 rounded-[10px] bg-[#F5F6F9] px-3 py-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <img
+                      src={globeIcon}
+                      alt=""
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 shrink-0 object-contain"
+                    />
+                    <span className="truncate font-sans text-[13px] leading-4.25 font-medium text-[#18171D]">
+                      creator.link/{handleSlug}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyBookingLink}
+                    className="inline-flex h-7.5 shrink-0 items-center justify-center rounded-lg border border-[#E2E0E6] bg-white px-3 font-sans text-[12px] leading-4 font-semibold text-[#18171D] hover:bg-[#FAFAF8]"
+                  >
+                    {copiedBookingLink ? 'Copied' : 'Copy'}
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={onOpenBookingPage}
+                  className="inline-flex items-center gap-1.5 self-start font-sans text-[12px] leading-4 font-medium text-[#353241] hover:text-[#18171D]"
+                >
+                  <img
+                    src={arrowOpenIcon}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-2.5 w-2.5 object-contain brightness-0"
+                  />
+                  <span>Preview booking page</span>
+                </button>
+              </section>
+            )}
           </div>
         </div>
       </div>
@@ -928,10 +1053,10 @@ export function BookingsDashboardScreen({
                 aria-label="Close details"
                 className="inline-flex h-6 w-6 items-center justify-center rounded-md hover:bg-[#F5F6F9]"
               >
-                <img src={crossIcon} alt="" aria-hidden="true" className="h-[10px] w-[10px]" />
+                <img src={crossIcon} alt="" aria-hidden="true" className="h-2.5 w-2.5" />
               </button>
             </div>
-            <p className="rounded-[10px] bg-[#F5F6F9] px-3.5 py-3 font-sans text-[13px] leading-[19px] text-[#353241]">
+            <p className="rounded-[10px] bg-[#F5F6F9] px-3.5 py-3 font-sans text-[13px] leading-4.75 text-[#353241]">
               &ldquo;{selectedCall.note}&rdquo;
             </p>
             <div className="flex justify-end gap-2">
@@ -942,14 +1067,14 @@ export function BookingsDashboardScreen({
                   setSelectedCall(null);
                   handleCancelUpcoming(call);
                 }}
-                className="h-[36px] rounded-[10px] border border-[#E2E0E6] bg-white px-4 font-sans text-[13px] font-semibold text-[#DB332E] hover:bg-[#FFF5F5]"
+                className="h-9 rounded-[10px] border border-[#E2E0E6] bg-white px-4 font-sans text-[13px] font-semibold text-[#DB332E] hover:bg-[#FFF5F5]"
               >
                 Cancel call
               </button>
               <button
                 type="button"
                 onClick={() => setSelectedCall(null)}
-                className="h-[36px] rounded-[10px] bg-[#18171D] px-4 font-sans text-[13px] font-semibold text-white hover:bg-[#2E2D36]"
+                className="h-9 rounded-[10px] bg-[#18171D] px-4 font-sans text-[13px] font-semibold text-white hover:bg-[#2E2D36]"
               >
                 Done
               </button>
@@ -997,11 +1122,11 @@ export function BookingsDashboardScreen({
                 aria-label="Close lobby"
                 className="inline-flex h-6 w-6 items-center justify-center rounded-md hover:bg-[#F5F6F9]"
               >
-                <img src={crossIcon} alt="" aria-hidden="true" className="h-[10px] w-[10px]" />
+                <img src={crossIcon} alt="" aria-hidden="true" className="h-2.5 w-2.5" />
               </button>
             </div>
 
-            <div className="flex h-[150px] flex-col items-center justify-center gap-2 rounded-[12px] bg-[#18171D] text-white">
+            <div className="flex h-37.5 flex-col items-center justify-center gap-2 rounded-xl bg-[#18171D] text-white">
               <VideoCameraIcon className="h-6 w-6 text-white" />
               <p className="font-sans text-[13px] text-[#C8C7D0]">
                 Camera and mic check passed
@@ -1012,7 +1137,7 @@ export function BookingsDashboardScreen({
               <button
                 type="button"
                 onClick={closeLobby}
-                className="h-[38px] rounded-[10px] border border-[#E2E0E6] bg-white px-4 font-sans text-[13px] font-semibold text-[#18171D] hover:bg-[#FAFAF8]"
+                className="h-9.5 rounded-[10px] border border-[#E2E0E6] bg-white px-4 font-sans text-[13px] font-semibold text-[#18171D] hover:bg-[#FAFAF8]"
               >
                 Cancel
               </button>
@@ -1024,7 +1149,7 @@ export function BookingsDashboardScreen({
                   closeLobby();
                   showToast(`Joined live ${typeLabel} room with ${name}`);
                 }}
-                className={`h-[38px] rounded-[10px] px-4 font-sans text-[13px] font-semibold text-white ${
+                className={`h-9.5 rounded-[10px] px-4 font-sans text-[13px] font-semibold text-white ${
                   isCallLive
                     ? 'bg-[#D94848] hover:bg-[#C33B3B]'
                     : 'bg-[#18171D] hover:bg-[#2E2D36]'
@@ -1066,7 +1191,7 @@ export function BookingsDashboardScreen({
               <h2 className="font-sans text-[18px] font-semibold text-[#18171D]">
                 Cancel all {upcoming.length} upcoming {upcoming.length === 1 ? 'call' : 'calls'}?
               </h2>
-              <p className="mt-1 font-sans text-[13px] leading-[19px] text-[#5F5F69]">
+              <p className="mt-1 font-sans text-[13px] leading-4.75 text-[#5F5F69]">
                 Every fan will be refunded automatically and these time slots will open up again.
               </p>
             </div>
@@ -1076,21 +1201,21 @@ export function BookingsDashboardScreen({
               aria-label="Close modal"
               className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md hover:bg-[#F5F6F9]"
             >
-              <img src={crossIcon} alt="" aria-hidden="true" className="h-[10px] w-[10px]" />
+              <img src={crossIcon} alt="" aria-hidden="true" className="h-2.5 w-2.5" />
             </button>
           </div>
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setConfirmCancelAllOpen(false)}
-              className="h-[38px] rounded-[10px] border border-[#E2E0E6] bg-white px-4 font-sans text-[13px] font-semibold text-[#18171D] hover:bg-[#FAFAF8]"
+              className="h-9.5 rounded-[10px] border border-[#E2E0E6] bg-white px-4 font-sans text-[13px] font-semibold text-[#18171D] hover:bg-[#FAFAF8]"
             >
               Keep calls
             </button>
             <button
               type="button"
               onClick={handleCancelAllUpcoming}
-              className="h-[38px] rounded-[10px] bg-[#E5484D] px-4 font-sans text-[13px] font-semibold text-white hover:bg-[#D43B40]"
+              className="h-9.5 rounded-[10px] bg-[#E5484D] px-4 font-sans text-[13px] font-semibold text-white hover:bg-[#D43B40]"
             >
               Cancel all calls
             </button>
@@ -1104,6 +1229,7 @@ export function BookingsDashboardScreen({
         message={toast?.message || ''}
         actionLabel={toast?.actionLabel}
         onAction={toast?.onAction}
+        className="min-w-92.5 justify-center"
       />
     </div>
   );

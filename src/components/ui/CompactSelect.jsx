@@ -57,12 +57,12 @@ export function CompactSelect({
   };
 
   const sizeClasses = {
-    sm: 'h-[31px] px-2.5 py-[7px] gap-1.5 text-[13px] leading-[17px] rounded-[8px]',
-    md: 'h-[39px] px-3.5 py-2.5 gap-2 text-[13px] leading-[17px] rounded-[10px]',
+    sm: 'h-7.75 px-2.5 py-1.75 gap-1.5 text-[13px] leading-4.25 rounded-lg',
+    md: 'h-9.75 px-3.5 py-2.5 gap-2 text-[13px] leading-4.25 rounded-[10px]',
   };
 
-  const caretBoxClass = size === 'sm' ? 'h-[11px] w-[11px]' : 'h-[12px] w-[12px]';
-  const caretImgClass = size === 'sm' ? 'h-[5px] w-[8px]' : 'h-[5px] w-[8.5px]';
+  const caretBoxClass = size === 'sm' ? 'h-2.75 w-2.75' : 'h-3 w-3';
+  const caretImgClass = size === 'sm' ? 'h-1.25 w-2' : 'h-1.25 w-[8.5px]';
   const leftGapClass = size === 'sm' ? 'gap-1.5' : 'gap-2';
 
   return (
@@ -103,7 +103,7 @@ export function CompactSelect({
         <ul
           role="listbox"
           aria-label={ariaLabel}
-          className="absolute right-0 top-full z-50 mt-1.5 max-h-60 min-w-full w-max overflow-y-auto rounded-[12px] border border-[#E2E0E6] bg-white p-1 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
+          className="absolute right-0 top-full z-50 mt-1.5 max-h-60 min-w-full w-max overflow-y-auto rounded-xl border border-[#E2E0E6] bg-white p-1 shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
         >
           {normalizedOptions.map((opt) => {
             const isSelected = opt.value === value;
@@ -115,7 +115,7 @@ export function CompactSelect({
                     onChange?.(opt.value);
                     setIsOpen(false);
                   }}
-                  className={`flex w-full cursor-pointer items-center rounded-[8px] px-3 py-2 text-left text-[13px] leading-[17px] whitespace-nowrap transition-colors ${
+                  className={`flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-[13px] leading-4.25 whitespace-nowrap transition-colors ${
                     isSelected
                       ? 'bg-[#F5F6F9] font-semibold text-[#18171D]'
                       : 'font-medium text-[#353241] hover:bg-[#F5F6F9]'

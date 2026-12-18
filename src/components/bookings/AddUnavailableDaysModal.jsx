@@ -76,7 +76,7 @@ function CaretIcon({ direction = 'left' }) {
       src={dropTriangleIcon}
       alt=""
       aria-hidden="true"
-      className={`h-[12px] w-[12px] object-contain ${
+      className={`h-3 w-3 object-contain ${
         direction === 'left' ? 'rotate-90' : '-rotate-90'
       }`}
     />
@@ -247,17 +247,18 @@ export function AddUnavailableDaysModal({
       padding="none"
       radius="md"
       backdrop="scrimDark"
+      align="top"
       ariaLabel="Add unavailable days"
-      className="!rounded-[18px] !border-0 p-[28px] shadow-[0px_8px_24px_rgba(0,0,0,0.2)] max-h-[92vh] overflow-y-auto"
+      className="rounded-[18px]! border-0! p-7 shadow-[0px_8px_24px_rgba(0,0,0,0.2)]"
     >
-      <form onSubmit={handleSubmit} className="flex flex-col gap-[18px]">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4.5">
         {/* Header */}
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 className="font-sans text-[20px] leading-[26px] font-semibold text-[#18171D]">
+            <h2 className="font-sans text-[20px] leading-6.5 font-semibold text-[#18171D]">
               Add unavailable days
             </h2>
-            <p className="mt-1 font-sans text-[13px] leading-[17px] text-[#5F5F69]">
+            <p className="mt-1 font-sans text-[13px] leading-4.25 text-[#5F5F69]">
               Pick the days you&apos;re not available. No one can book you on these days.
             </p>
           </div>
@@ -271,13 +272,13 @@ export function AddUnavailableDaysModal({
               src={crossIcon}
               alt=""
               aria-hidden="true"
-              className="h-[11px] w-[11px] object-contain"
+              className="h-2.75 w-2.75 object-contain"
             />
           </button>
         </div>
 
         {/* Calendar */}
-        <div className="rounded-[12px] border border-[#E6E3DE] p-4">
+        <div className="rounded-xl border border-[#E6E3DE] p-4">
           <div className="flex items-center justify-between">
             <button
               type="button"
@@ -287,7 +288,7 @@ export function AddUnavailableDaysModal({
             >
               <CaretIcon direction="left" />
             </button>
-            <span className="font-sans text-[14px] leading-[18px] font-semibold text-[#18171D]">
+            <span className="font-sans text-[14px] leading-4.5 font-semibold text-[#18171D]">
               {MONTH_NAMES[viewMonth]} {viewYear}
             </span>
             <button
@@ -304,7 +305,7 @@ export function AddUnavailableDaysModal({
             {WEEKDAYS.map((day) => (
               <div
                 key={day}
-                className="flex h-[24px] items-center justify-center font-sans text-[11px] leading-[14px] font-medium text-[#8A8A96]"
+                className="flex h-6 items-center justify-center font-sans text-[11px] leading-3.5 font-medium text-[#8A8A96]"
               >
                 {day}
               </div>
@@ -314,7 +315,7 @@ export function AddUnavailableDaysModal({
           <div className="mt-1 grid grid-cols-7 gap-y-0.5">
             {calendarCells.map((day, idx) => {
               if (!day) {
-                return <div key={`empty-${idx}`} className="h-[36px]" />;
+                return <div key={`empty-${idx}`} className="h-9.5" />;
               }
 
               const ts = toTimestamp(viewYear, viewMonth, day);
@@ -332,20 +333,20 @@ export function AddUnavailableDaysModal({
               const isSingleSelected = isStart && isEnd;
 
               let cellStyle =
-                'text-[#18171D] font-normal hover:bg-[#F5F6F9] rounded-[8px]';
+                'text-[#18171D] font-normal hover:bg-[#F5F6F9] rounded-lg';
               if (isPast) {
                 cellStyle = 'text-[#BEBDC4] font-normal cursor-not-allowed';
               } else if (isAlreadyOff) {
                 cellStyle = 'text-[#8A8A96] font-normal cursor-not-allowed';
               } else if (isSingleSelected) {
                 cellStyle =
-                  'bg-[#18171D] text-white font-semibold rounded-[8px]';
+                  'bg-[#18171D] text-white font-semibold rounded-lg';
               } else if (isStart) {
                 cellStyle =
-                  'bg-[#18171D] text-white font-semibold rounded-l-[8px]';
+                  'bg-[#18171D] text-white font-semibold rounded-l-lg';
               } else if (isEnd) {
                 cellStyle =
-                  'bg-[#18171D] text-white font-semibold rounded-r-[8px]';
+                  'bg-[#18171D] text-white font-semibold rounded-r-lg';
               } else if (isInRange) {
                 cellStyle = 'bg-[#E2E0E6] text-[#18171D] font-semibold';
               }
@@ -356,7 +357,7 @@ export function AddUnavailableDaysModal({
                   type="button"
                   disabled={isDisabled}
                   onClick={() => handleDayClick(day)}
-                  className={`flex h-[36px] items-center justify-center font-sans text-[13px] leading-[17px] transition-colors ${cellStyle}`}
+                  className={`flex h-9.5 items-center justify-center font-sans text-[13px] leading-4.25 transition-colors ${cellStyle}`}
                 >
                   {day}
                 </button>
@@ -365,7 +366,7 @@ export function AddUnavailableDaysModal({
           </div>
 
           {monthBlocksNote && (
-            <p className="mt-2 font-sans text-[11px] leading-[14px] text-[#8A8A96]">
+            <p className="mt-2 font-sans text-[11px] leading-3.5 text-[#8A8A96]">
               {monthBlocksNote}
             </p>
           )}
@@ -377,9 +378,9 @@ export function AddUnavailableDaysModal({
             src={calendarIcon}
             alt=""
             aria-hidden="true"
-            className="h-[14px] w-[14px] shrink-0 object-contain"
+            className="h-3.5 w-3.5 shrink-0 object-contain"
           />
-          <span className="font-sans text-[13px] leading-[17px] font-semibold text-[#18171D]">
+          <span className="font-sans text-[13px] leading-4.25 font-semibold text-[#18171D]">
             {summaryText}
           </span>
         </div>
@@ -388,7 +389,7 @@ export function AddUnavailableDaysModal({
         <div className="flex flex-col gap-1.5">
           <label
             htmlFor="unavailable-note"
-            className="font-sans text-[12px] leading-[16px] font-semibold text-[#353241]"
+            className="font-sans text-[12px] leading-4 font-semibold text-[#353241]"
           >
             Note for yourself (optional)
           </label>
@@ -398,21 +399,21 @@ export function AddUnavailableDaysModal({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             placeholder="Goa shoot"
-            className="h-[40px] w-full rounded-[10px] border border-[#E6E3DE] bg-white px-3 font-sans text-[14px] leading-[18px] text-[#18171D] placeholder:text-[#A09FA8] focus:border-[#18171D] focus:outline-none"
+            className="h-10 w-full rounded-[10px] border border-[#E6E3DE] bg-white px-3 font-sans text-[14px] leading-4.5 text-[#18171D] placeholder:text-[#A09FA8] focus:border-[#18171D] focus:outline-none"
           />
         </div>
 
         {/* Affected calls warning */}
         {affectedCalls.length > 0 && (
-          <div className="flex flex-col gap-2.5 rounded-[12px] bg-[#FFF4E5] px-4 py-3.5">
+          <div className="flex flex-col gap-2.5 rounded-xl bg-[#FFF4E5] px-4 py-3.5">
             <div className="flex items-center gap-2">
               <img
                 src={warnBrownIcon}
                 alt=""
                 aria-hidden="true"
-                className="h-[14px] w-[14px] shrink-0 object-contain"
+                className="h-3.5 w-3.5 shrink-0 object-contain"
               />
-              <span className="font-sans text-[13px] leading-[17px] font-semibold text-[#B06810]">
+              <span className="font-sans text-[13px] leading-4.25 font-semibold text-[#B06810]">
                 {affectedCalls.length === 1
                   ? '1 booked call falls on these days'
                   : `${affectedCalls.length} booked calls fall on these days`}
@@ -422,17 +423,17 @@ export function AddUnavailableDaysModal({
             <div className="flex flex-col gap-1.5">
               {affectedCalls.map((call) => (
                 <div key={call.id} className="flex items-center gap-2">
-                  <span className="font-sans text-[13px] leading-[17px] font-semibold text-[#18171D]">
+                  <span className="font-sans text-[13px] leading-4.25 font-semibold text-[#18171D]">
                     {call.name}
                   </span>
-                  <span className="font-sans text-[12px] leading-[16px] text-[#5F5F69]">
+                  <span className="font-sans text-[12px] leading-4 text-[#5F5F69]">
                     {call.detail}
                   </span>
                 </div>
               ))}
             </div>
 
-            <p className="font-sans text-[13px] leading-[19px] text-[#B06810]">
+            <p className="font-sans text-[13px] leading-4.75 text-[#B06810]">
               These calls stay booked. If you can&apos;t make one, cancel it from Upcoming — they&apos;ll get your booking link to pick another time.
             </p>
           </div>
@@ -443,14 +444,14 @@ export function AddUnavailableDaysModal({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-[42px] items-center justify-center rounded-[10px] border border-[#E6E3DE] bg-white px-[18px] font-sans text-[14px] leading-[18px] font-semibold text-[#18171D] transition-colors hover:bg-[#FAFAF8]"
+            className="inline-flex h-10.5 items-center justify-center rounded-[10px] border border-[#E6E3DE] bg-white px-4.5 font-sans text-[14px] leading-4.5 font-semibold text-[#18171D] transition-colors hover:bg-[#FAFAF8]"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={!rangeStart || !rangeEnd}
-            className="inline-flex h-[42px] items-center justify-center rounded-[10px] bg-[#18171D] px-[18px] font-sans text-[14px] leading-[18px] font-semibold text-white transition-colors hover:bg-[#2E2D36] disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex h-10.5 items-center justify-center rounded-[10px] bg-[#18171D] px-4.5 font-sans text-[14px] leading-4.5 font-semibold text-white transition-colors hover:bg-[#2E2D36] disabled:cursor-not-allowed disabled:opacity-40"
           >
             Add unavailable days
           </button>

@@ -1,7 +1,7 @@
 const BANNER_SIZE_CLASSES = {
-  sm: 'h-[44px] px-3.5 text-[14px] leading-[20px]',
-  md: 'h-[52px] px-4 text-[16px] leading-[24px]',
-  lg: 'h-[56px] px-4 text-[16px] leading-[24px]',
+  sm: 'h-11 px-3.5 text-[14px] leading-5',
+  md: 'h-13 px-4 text-[16px] leading-6',
+  lg: 'h-14 px-4 text-[16px] leading-6',
 };
 
 const BANNER_VARIANT_CLASSES = {
@@ -26,14 +26,14 @@ export function IdentifierBanner({
 
   return (
     <div
-      className={`w-full self-stretch flex flex-row items-center justify-between gap-3 rounded-[8px] font-geist ${sizeClass} ${variantClass} ${className}`}
+      className={`w-full self-stretch flex flex-row items-center justify-between gap-3 rounded-lg font-geist ${sizeClass} ${variantClass} ${className}`}
     >
       <span className="truncate font-normal text-[#353241]">{value}</span>
       {actionLabel && (
         <button
           type="button"
           onClick={onAction}
-          className="shrink-0 font-geist font-semibold text-[16px] leading-[24px] text-[#18171D] hover:opacity-75 transition-opacity cursor-pointer bg-transparent border-0 p-0"
+          className="shrink-0 font-geist font-semibold text-[16px] leading-6 text-[#18171D] hover:opacity-75 transition-opacity cursor-pointer bg-transparent border-0 p-0"
         >
           {actionLabel}
         </button>

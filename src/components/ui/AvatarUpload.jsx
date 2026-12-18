@@ -3,17 +3,21 @@ import defaultAvatarImg from '../../assets/avatar.png';
 import plusBadgeImg from '../../assets/plus.png';
 
 const AVATAR_UPLOAD_SIZE_CLASSES = {
+  xs: {
+    wrapper: 'w-17 h-17',
+    badge: 'w-4.5 h-4.5 left-12 top-12',
+  },
   sm: {
-    wrapper: 'w-[72px] h-[72px]',
-    badge: 'w-[20px] h-[20px] left-[52px] top-[52px]',
+    wrapper: 'w-18 h-18',
+    badge: 'w-5 h-5 left-13 top-13',
   },
   md: {
-    wrapper: 'w-[90px] h-[90px]',
-    badge: 'w-[22px] h-[22px] left-[68px] top-[68px]',
+    wrapper: 'w-22.5 h-22.5',
+    badge: 'w-5.5 h-5.5 left-17 top-17',
   },
   lg: {
-    wrapper: 'w-[112px] h-[112px]',
-    badge: 'w-[26px] h-[26px] left-[84px] top-[84px]',
+    wrapper: 'w-28 h-28',
+    badge: 'w-6.5 h-6.5 left-21 top-21',
   },
 };
 
@@ -29,13 +33,16 @@ export function AvatarUpload({
   onValidateFile,
   onFileError,
   error = false,
+  hideBadge = false,
+  inputRef: externalInputRef,
   defaultSrc = defaultAvatarImg,
   badgeSrc = plusBadgeImg,
   size = 'md',
   alt = 'Profile avatar',
   className = '',
 }) {
-  const inputRef = useRef(null);
+  const internalInputRef = useRef(null);
+  const inputRef = externalInputRef ?? internalInputRef;
   const [localPreview, setLocalPreview] = useState(null);
 
   const sizeConfig =
@@ -88,19 +95,21 @@ export function AvatarUpload({
         />
       </button>
 
-      <button
-        type="button"
-        onClick={() => inputRef.current?.click()}
-        aria-hidden="true"
-        tabIndex={-1}
-        className={`absolute ${sizeConfig.badge} rounded-full overflow-hidden cursor-pointer border-0 p-0 flex items-center justify-center bg-[#353241]`}
-      >
-        <img
-          src={badgeSrc}
-          alt=""
-          className="w-full h-full object-cover"
-        />
-      </button>
+      {!hideBadge && (
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          aria-hidden="true"
+          tabIndex={-1}
+          className={`absolute ${sizeConfig.badge} rounded-full overflow-hidden cursor-pointer border-0 p-0 flex items-center justify-center bg-[#353241]`}
+        >
+          <img
+            src={badgeSrc}
+            alt=""
+            className="w-full h-full object-cover"
+          />
+        </button>
+      )}
 
       <input
         ref={inputRef}

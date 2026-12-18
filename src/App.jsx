@@ -14,6 +14,11 @@ import { AvailabilityScreen } from './components/bookings/AvailabilityScreen';
 import { BookingsDashboardScreen } from './components/bookings/BookingsDashboardScreen';
 import { BookingsIntroScreen } from './components/bookings/BookingsIntroScreen';
 import { UpcomingCallNotification } from './components/bookings/UpcomingCallNotification';
+import {
+  DEFAULT_AVAILABILITY_DATA,
+  INITIAL_BOOKING_REQUESTS,
+  INITIAL_UPCOMING_CALLS,
+} from './components/bookings/bookingDefaults';
 import { PlaceholderDashboardScreen } from './components/dashboard/PlaceholderDashboardScreen';
 import { DashboardLayout } from './components/layout/DashboardLayout';
 import { Navbar } from './components/layout/Navbar';
@@ -61,6 +66,9 @@ export function App() {
   const [authFlow, setAuthFlow] = useState('auto'); // 'auto' | 'existing' | 'new'
   const [creatorProfile, setCreatorProfile] = useState(null);
   const [hasConfiguredBookings, setHasConfiguredBookings] = useState(false);
+  const [savedAvailability, setSavedAvailability] = useState(DEFAULT_AVAILABILITY_DATA);
+  const [bookingRequests, setBookingRequests] = useState(INITIAL_BOOKING_REQUESTS);
+  const [upcomingCalls, setUpcomingCalls] = useState(INITIAL_UPCOMING_CALLS);
   const [notificationCall, setNotificationCall] = useState(DEFAULT_UPCOMING_NOTIFICATION_CALL);
   const [callPhase, setCallPhase] = useState('scheduled'); // 'scheduled' (C1) | 'window' (C48/C51) | 'live' (C50/C51b)
   const [callAlertOpen, setCallAlertOpen] = useState(false);
@@ -102,8 +110,11 @@ export function App() {
     }, 2800);
   };
 
-  const handleAvailabilitySaved = () => {
+  const handleAvailabilitySaved = (nextAvailability) => {
     const firstSave = !hasConfiguredBookings;
+    if (nextAvailability) {
+      setSavedAvailability(nextAvailability);
+    }
     setHasConfiguredBookings(true);
     setNotificationCall((prev) => prev || DEFAULT_UPCOMING_NOTIFICATION_CALL);
     if (firstSave) {
@@ -269,7 +280,11 @@ export function App() {
       <Outlet />
 
       <UpcomingCallNotification
-        isOpen={callAlertOpen && Boolean(notificationCall)}
+        isOpen={
+          callAlertOpen &&
+          Boolean(notificationCall) &&
+          location.pathname !== '/dashboard/bookings'
+        }
         call={notificationCall}
         variant={callPhase === 'live' ? 'live' : 'upcoming'}
         eyebrow={callAlertEyebrow}
@@ -285,14 +300,22 @@ export function App() {
   const bookingsIndexElement =
     hasConfiguredBookings || location.state?.view === 'status' ? (
       <BookingsDashboardScreen
-        onManageAvailability={() => navigate('/dashboard/bookings/availability')}
+        creator={creatorProfile ?? {}}
+        requests={bookingRequests}
+        onRequestsChange={setBookingRequests}
+        upcoming={upcomingCalls}
+        onManageAvailability={() =>
+          navigate('/dashboard/bookings/availability', { state: { tabbed: true } })
+        }
         onViewBrands={() => navigate('/dashboard/brands')}
+        onOpenBookingPage={() => navigate('/customize')}
         callPhase={callPhase}
         onCycleCallPhase={handleCycleCallPhase}
         pendingLobbyCallId={pendingLobbyCallId}
         onClearPendingLobby={() => setPendingLobbyCallId(null)}
         onLobbyOpened={() => setCallAlertOpen(false)}
         onUpcomingChange={(nextUpcoming) => {
+          setUpcomingCalls(nextUpcoming);
           const joinable = nextUpcoming.find((item) => item.joinOpen) || null;
           setNotificationCall(joinable);
           if (!joinable) {
@@ -307,6 +330,8 @@ export function App() {
         onSetHoursAndPrices={() => navigate('/dashboard/bookings/availability')}
       />
     );
+
+  const showAvailabilityTabs = Boolean(location.state?.tabbed);
 
   return (
     <Routes>
@@ -329,6 +354,8 @@ export function App() {
           element={
             <AvailabilityScreen
               creator={creatorProfile ?? {}}
+              initialAvailability={savedAvailability}
+              showTabs={showAvailabilityTabs}
               onSaved={handleAvailabilitySaved}
               onDirtyChange={setAvailabilityDirty}
               externalLeaveRequested={Boolean(pendingLeaveTarget)}

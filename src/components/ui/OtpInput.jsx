@@ -1,9 +1,9 @@
 import { useRef } from 'react';
 
 const OTP_SIZE_CLASSES = {
-  sm: 'w-[40px] h-[44px] sm:w-[44px] sm:h-[44px] text-[16px]',
-  md: 'w-[44px] h-[48px] sm:w-[56px] sm:h-[56px] text-[20px]',
-  lg: 'w-[48px] h-[52px] sm:w-[64px] sm:h-[64px] text-[22px]',
+  sm: 'w-10 h-11 sm:w-11 sm:h-11 text-[16px]',
+  md: 'w-11 h-12 sm:w-14 sm:h-14 text-[20px]',
+  lg: 'w-12 h-13 sm:w-16 sm:h-16 text-[22px]',
 };
 
 /**
@@ -120,7 +120,7 @@ export function OtpInput({
           onKeyDown={(event) => handleKeyDown(index, event)}
           onPaste={(event) => handlePaste(index, event)}
           onFocus={(event) => event.target.select()}
-          className={`box-border ${sizeClass} bg-white ${stateClass} rounded-[8px] text-center font-sans font-medium leading-[24px] outline-none transition-colors disabled:bg-[#F5F5F7] disabled:text-[#9E9DA8] disabled:cursor-not-allowed`}
+          className={`box-border ${sizeClass} bg-white ${stateClass} rounded-lg text-center font-sans font-medium leading-6 outline-none transition-colors disabled:bg-[#F5F5F7] disabled:text-[#9E9DA8] disabled:cursor-not-allowed`}
         />
       ))}
     </div>

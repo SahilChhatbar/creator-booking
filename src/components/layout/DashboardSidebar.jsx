@@ -48,7 +48,7 @@ const NAV_GROUPS = [
   },
 ];
 
-function ChevronRightIcon({ className = 'w-[12px] h-[12px]' }) {
+function ChevronRightIcon({ className = 'w-3 h-3' }) {
   return (
     <img
       src={dropTriangleIcon}
@@ -59,21 +59,21 @@ function ChevronRightIcon({ className = 'w-[12px] h-[12px]' }) {
   );
 }
 
-function ChevronsUpDownIcon({ className = 'w-[16px] h-[24px]' }) {
+function ChevronsUpDownIcon({ className = 'w-4 h-6' }) {
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex flex-col items-center justify-center gap-[2px] ${className}`}
+      className={`inline-flex flex-col items-center justify-center gap-0.5 ${className}`}
     >
       <img
         src={dropTriangleIcon}
         alt=""
-        className="h-[10px] w-[10px] rotate-180 object-contain"
+        className="h-2.5 w-2.5 rotate-180 object-contain"
       />
       <img
         src={dropTriangleIcon}
         alt=""
-        className="h-[10px] w-[10px] object-contain"
+        className="h-2.5 w-2.5 object-contain"
       />
     </span>
   );
@@ -106,25 +106,27 @@ export function DashboardSidebar({
     .filter(Boolean)
     .join(' ')
     .trim();
-  const websiteInitials = getInitials(creatorFullName || username, 'AK');
+  const websiteInitials = creatorFullName
+    ? getInitials(creatorFullName, 'AK')
+    : 'AK';
   const displayName = creatorFullName || account.name;
   const displayEmail = creator.email || account.email;
   const accountInitials = getInitials(displayName, 'KD');
 
   return (
-    <aside className="box-border w-[266px] shrink-0 bg-[#F5F6F9] px-[20px] py-[24px] flex flex-col items-start gap-[20px] min-h-full">
+    <aside className="box-border w-66.5 shrink-0 bg-[#F5F6F9] px-5 py-6 flex flex-col items-start gap-5 min-h-full">
       {/* Brand Row */}
-      <div className="flex flex-row items-center gap-[8px] h-[24px]">
-        <span className="w-[24px] h-[24px] rounded-[6px] bg-[#18171D] shrink-0" />
-        <span className="font-geist font-semibold text-[16px] leading-[24px] text-[#353241]">
+      <div className="flex flex-row items-center gap-2 h-6">
+        <span className="w-6 h-6 rounded-md bg-[#18171D] shrink-0" />
+        <span className="font-geist font-semibold text-[16px] leading-6 text-[#353241]">
           Creators.app
         </span>
       </div>
 
       {/* YOUR WEBSITE */}
-      <div className="w-full flex flex-col items-start gap-[8px]">
-        <div className="w-full pt-[4px] pb-[6px]">
-          <span className="font-geist font-normal text-[12px] leading-[16px] text-[#6C6C77]">
+      <div className="w-full flex flex-col items-start gap-2">
+        <div className="w-full pt-1 pb-1.5">
+          <span className="font-geist font-normal text-[12px] leading-4 text-[#6C6C77]">
             YOUR WEBSITE
           </span>
         </div>
@@ -132,30 +134,30 @@ export function DashboardSidebar({
         <Link
           to="/customize"
           onClick={(event) => onOpenWebsitePreview?.(event)}
-          className="box-border w-full h-[56px] px-[12px] bg-white border border-[#E2E0E6] hover:border-[#C8C5D0] rounded-[12px] flex flex-row items-center justify-between gap-[10px] transition-colors cursor-pointer"
+          className="box-border w-full h-14 px-3 bg-white border border-[#E2E0E6] hover:border-[#C8C5D0] rounded-xl flex flex-row items-center justify-between gap-2.5 transition-colors cursor-pointer"
         >
-          <span className="w-[32px] h-[32px] rounded-full bg-[#2B2B2B] flex items-center justify-center font-manrope font-semibold text-[12px] leading-[16px] tracking-[0.01em] text-white shrink-0">
+          <span className="w-8 h-8 rounded-full bg-[#2B2B2B] flex items-center justify-center font-manrope font-semibold text-[12px] leading-4 tracking-[0.01em] text-white shrink-0">
             {websiteInitials}
           </span>
-          <span className="flex-1 min-w-0 truncate text-left font-manrope font-medium text-[13px] leading-[18px] text-[#353241]">
+          <span className="flex-1 min-w-0 truncate text-left font-manrope font-medium text-[13px] leading-4.5 text-[#353241]">
             creators.app/{username}
           </span>
-          <ChevronRightIcon className="w-[16px] h-[16px] text-[#5F5F69] shrink-0" />
+          <ChevronRightIcon className="w-4 h-4 text-[#5F5F69] shrink-0" />
         </Link>
       </div>
 
       {/* Nav Groups */}
       <nav
         aria-label="Dashboard navigation"
-        className="w-full flex flex-col gap-[20px]"
+        className="w-full flex flex-col gap-5"
       >
         {NAV_GROUPS.map((group) => (
           <div
             key={group.label}
-            className="w-full flex flex-col items-start gap-[2px]"
+            className="w-full flex flex-col items-start gap-0.5"
           >
-            <div className="pt-[4px] pb-[6px] pl-[10px]">
-              <span className="font-geist font-normal text-[12px] leading-[16px] text-[#6C6C77]">
+            <div className="pt-1 pb-1.5 pl-2.5">
+              <span className="font-geist font-normal text-[12px] leading-4 text-[#6C6C77]">
                 {group.label}
               </span>
             </div>
@@ -167,27 +169,27 @@ export function DashboardSidebar({
                 end={item.id !== 'bookings'}
                 onClick={(event) => onSelectItem?.(item.id, event)}
                 className={({ isActive }) =>
-                  `box-border w-full px-[10px] py-[9px] rounded-[8px] flex flex-row items-center justify-between gap-[10px] transition-colors cursor-pointer text-left ${
+                  `box-border w-full px-2.5 py-2.25 rounded-lg flex flex-row items-center justify-between gap-2.5 transition-colors cursor-pointer text-left ${
                     isActive
-                      ? 'h-[44px] bg-white border border-[#E2E0E6]'
-                      : 'h-[42px] bg-transparent border border-transparent hover:bg-white/60'
+                      ? 'h-11 bg-white border border-[#E2E0E6]'
+                      : 'h-10.5 bg-transparent border border-transparent hover:bg-white/60'
                   }`
                 }
               >
-                <span className="flex flex-row items-center gap-[10px] min-w-0">
+                <span className="flex flex-row items-center gap-2.5 min-w-0">
                   <img
                     src={item.icon}
                     alt=""
                     aria-hidden="true"
-                    className="w-[16px] h-[16px] object-contain shrink-0"
+                    className="w-4 h-4 object-contain shrink-0"
                   />
-                  <span className="font-geist font-normal text-[16px] leading-[24px] text-[#353241] truncate">
+                  <span className="font-geist font-normal text-[16px] leading-6 text-[#353241] truncate">
                     {item.label}
                   </span>
                 </span>
 
                 {item.badge !== undefined && (
-                  <span className="w-[18px] h-[18px] rounded-full bg-[#E5484D] flex items-center justify-center font-geist font-normal text-[12px] leading-[16px] text-white shrink-0">
+                  <span className="w-4.5 h-4.5 rounded-full bg-[#E5484D] flex items-center justify-center font-geist font-normal text-[12px] leading-4 text-white shrink-0">
                     {item.badge}
                   </span>
                 )}
@@ -203,22 +205,22 @@ export function DashboardSidebar({
       {/* Account Block */}
       <button
         type="button"
-        className="box-border w-full h-[63px] px-[10px] py-[9px] bg-white border border-[#E2E0E6] hover:border-[#C8C5D0] rounded-[12px] flex flex-row items-center justify-between gap-[8px] transition-colors cursor-pointer text-left"
+        className="box-border w-full h-15.75 px-2.5 py-2.25 bg-white border border-[#E2E0E6] hover:border-[#C8C5D0] rounded-xl flex flex-row items-center justify-between gap-2 transition-colors cursor-pointer text-left"
       >
-        <span className="w-[32px] h-[32px] rounded-full bg-[#2B2B2B] flex items-center justify-center font-manrope font-semibold text-[12px] leading-[16px] tracking-[0.01em] text-white shrink-0">
+        <span className="w-8 h-8 rounded-full bg-[#2B2B2B] flex items-center justify-center font-manrope font-semibold text-[12px] leading-4 tracking-[0.01em] text-white shrink-0">
           {accountInitials}
         </span>
 
         <span className="flex-1 min-w-0 flex flex-col">
-          <span className="font-manrope font-semibold text-[14px] leading-[19px] text-[#353241] truncate">
+          <span className="font-manrope font-semibold text-[14px] leading-4.75 text-[#353241] truncate">
             {displayName}
           </span>
-          <span className="font-manrope font-normal text-[11px] leading-[15px] text-[#6C6C77] truncate">
+          <span className="font-manrope font-normal text-[11px] leading-3.75 text-[#6C6C77] truncate">
             {displayEmail}
           </span>
         </span>
 
-        <ChevronsUpDownIcon className="w-[16px] h-[24px] text-[#5F5F69] shrink-0" />
+        <ChevronsUpDownIcon className="w-4 h-6 text-[#5F5F69] shrink-0" />
       </button>
     </aside>
   );

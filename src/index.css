@@ -44,3 +44,20 @@
   border-radius: 100px;
   border: 1px solid #d9d9d9;
 }
+
+.modal-top-placed-card {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+@media (min-width: 1024px) and (min-height: 860px) {
+  .modal-top-placed {
+    padding-top: var(--modal-top, 60px);
+    padding-bottom: 28px;
+  }
+
+  .modal-top-placed-card {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+}

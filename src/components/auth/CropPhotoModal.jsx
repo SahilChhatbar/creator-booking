@@ -175,29 +175,34 @@ export function CropPhotoModal({
       size="sm"
       padding="none"
       backdrop="scrim"
+      topOffset={160}
       ariaLabelledBy={titleId}
-      className="rounded-[20px] border-0 shadow-[0px_12px_40px_rgba(0,0,0,0.25)]"
+      className="rounded-[20px]! border-0! shadow-[0px_12px_40px_rgba(0,0,0,0.25)]"
     >
-      <div className="w-full flex flex-col items-center p-6 sm:p-[32px] gap-[20px]">
+      <div className="w-full flex flex-col items-center p-6 sm:p-8 gap-5">
         <h2
           id={titleId}
-          className="font-sans font-bold text-[22px] leading-[27px] text-[#353241] text-center m-0"
+          className="font-sans font-bold text-[22px] leading-6.75 text-[#353241] text-center m-0"
         >
           {uploadFailed ? 'Upload failed' : 'Crop your photo'}
         </h2>
 
-        <p className="w-full max-w-[376px] font-sans font-normal text-[13px] leading-[16px] text-[#5F5F69] text-center m-0">
+        <p
+          className={`w-full font-sans font-normal text-[13px] leading-4 text-[#5F5F69] text-center m-0 ${
+            uploadFailed ? 'max-w-94' : 'max-w-86'
+          }`}
+        >
           {uploadFailed
             ? 'Check your connection and try again.'
             : 'For best results, use a PNG or JPG image at least 300 × 300px.'}
         </p>
 
         {uploadFailed ? (
-          <div className="w-full max-w-[376px] aspect-square rounded-[12px] bg-[#F1F0EC] flex flex-col items-center justify-center gap-[14px]">
-            <div className="w-[56px] h-[56px] rounded-full bg-white flex items-center justify-center text-[#353241]">
-              <OutlineWarningIcon className="w-[28px] h-[28px]" />
+          <div className="w-full max-w-94 aspect-square rounded-xl bg-[#F1F0EC] flex flex-col items-center justify-center gap-3.5">
+            <div className="w-14 h-14 rounded-full bg-white flex items-center justify-center text-[#353241]">
+              <OutlineWarningIcon className="w-7 h-7" />
             </div>
-            <span className="font-sans font-medium text-[14px] leading-[17px] text-[#353241] text-center">
+            <span className="font-sans font-medium text-[14px] leading-4.25 text-[#353241] text-center">
               Upload failed
             </span>
           </div>
@@ -209,7 +214,7 @@ export function CropPhotoModal({
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
-              className="relative w-full max-w-[376px] aspect-square rounded-[12px] overflow-hidden select-none touch-none cursor-grab active:cursor-grabbing bg-[#18171D]"
+              className="relative w-full max-w-94 aspect-square rounded-xl overflow-hidden select-none touch-none cursor-grab active:cursor-grabbing bg-[#18171D]"
             >
               {imageSrc && (
                 <img
@@ -258,7 +263,7 @@ export function CropPhotoModal({
                   aria-label="Zoom out"
                   className="inline-flex items-center justify-center p-0 bg-transparent border-0 text-[#353241] hover:opacity-75 cursor-pointer"
                 >
-                  <ImageIcon className="w-[16px] h-[16px]" />
+                  <ImageIcon className="w-4 h-4" />
                 </button>
               }
               rightSlot={
@@ -268,19 +273,19 @@ export function CropPhotoModal({
                   aria-label="Zoom in"
                   className="inline-flex items-center justify-center p-0 bg-transparent border-0 text-[#353241] hover:opacity-75 cursor-pointer"
                 >
-                  <ImageIcon className="w-[20px] h-[20px]" />
+                  <ImageIcon className="w-5 h-5" />
                 </button>
               }
             />
           </>
         )}
 
-        <div className="w-full self-stretch flex flex-row items-center gap-[12px] h-[48px]">
+        <div className="w-full self-stretch flex flex-row items-center gap-3 h-12">
           <Button
             variant="ghost"
             size="md"
             onClick={onCancel}
-            className="flex-1 h-[45px] py-[14px] px-0 font-sans font-medium text-[14px] leading-[17px] text-[#5F5F69] hover:bg-[#F5F5F7] hover:text-[#353241]"
+            className="flex-1 h-11.25 py-3.5 px-0 font-sans font-medium text-[14px] leading-4.25 text-[#5F5F69] hover:bg-[#F5F5F7] hover:text-[#353241]"
           >
             Cancel
           </Button>
@@ -291,7 +296,7 @@ export function CropPhotoModal({
             radius="md"
             disabled={isSaving}
             onClick={uploadFailed ? handleTryAgain : handleSave}
-            className="flex-1 sm:flex-none sm:w-[206px] font-sans font-medium"
+            className="flex-1 sm:flex-none sm:w-51.5 font-sans font-medium"
           >
             {uploadFailed ? 'Try Again' : 'Save Photo'}
           </Button>

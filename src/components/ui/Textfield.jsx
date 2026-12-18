@@ -1,7 +1,7 @@
 const TEXTFIELD_SIZE_CLASSES = {
-  sm: 'h-[40px] px-[12px] text-[14px] leading-[20px]',
-  md: 'h-[56px] px-[16px] text-[16px] leading-[24px]',
-  lg: 'h-[64px] px-[20px] text-[18px] leading-[26px]',
+  sm: 'h-10 px-3 text-[14px] leading-5',
+  md: 'h-14 px-4 text-[16px] leading-6',
+  lg: 'h-16 px-5 text-[18px] leading-6.5',
 };
 
 const TEXTFIELD_VARIANT_CLASSES = {
@@ -51,7 +51,7 @@ export function Textfield({
 
   return (
     <div
-      className={`box-border flex flex-row items-center gap-2 rounded-[8px] ${fontClass} font-normal transition-colors ${
+      className={`box-border flex flex-row items-center gap-2 rounded-lg ${fontClass} font-normal transition-colors ${
         fullWidth ? 'w-full self-stretch' : ''
       } ${sizeClass} ${stateClass} ${className}`}
     >

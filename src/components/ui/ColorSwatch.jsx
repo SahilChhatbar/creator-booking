@@ -1,11 +1,11 @@
 const SWATCH_SIZES = {
   sm: {
-    ring: 'w-[38px] h-[38px]',
-    dot: 'w-[28px] h-[28px]',
+    ring: 'w-9.5 h-9.5',
+    dot: 'w-7 h-7',
   },
   md: {
-    ring: 'w-[48px] h-[48px]',
-    dot: 'w-[36px] h-[36px]',
+    ring: 'w-12 h-12',
+    dot: 'w-9 h-9',
   },
 };
 
@@ -27,7 +27,7 @@ export function ColorSwatch({
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className={`flex flex-col items-center gap-[6px] p-0 bg-transparent border-0 cursor-pointer group focus-visible:outline-none ${className}`}
+      className={`flex flex-col items-center gap-1.5 p-0 bg-transparent border-0 cursor-pointer group focus-visible:outline-none ${className}`}
     >
       <span
         className={`box-border flex items-center justify-center rounded-full transition-colors ${
@@ -44,7 +44,7 @@ export function ColorSwatch({
         />
       </span>
       {label && (
-        <span className="font-sans font-normal text-[11px] leading-[13px] text-[#6C6C77]">
+        <span className="font-sans font-normal text-[11px] leading-3.25 text-[#6C6C77]">
           {label}
         </span>
       )}

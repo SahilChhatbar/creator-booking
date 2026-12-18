@@ -10,8 +10,8 @@ export function Checkbox({
   className = '',
 }) {
   const sizeClasses = {
-    sm: 'w-4 h-4 rounded-[4px]',
-    md: 'w-[18px] h-[18px] rounded-[5px]',
+    sm: 'w-4 h-4 rounded-sm',
+    md: 'w-4.5 h-4.5 rounded-[5px]',
   };
 
   const stateClasses = disabled

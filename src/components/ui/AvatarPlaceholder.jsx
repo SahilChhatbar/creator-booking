@@ -1,12 +1,12 @@
 const AVATAR_SIZE_CLASSES = {
-  sm: 'w-[40px] h-[40px]',
-  md: 'w-[56px] h-[56px]',
-  lg: 'w-[72px] h-[72px]',
+  sm: 'w-10 h-10',
+  md: 'w-14 h-14',
+  lg: 'w-18 h-18',
 };
 
 const AVATAR_SHAPE_CLASSES = {
   circle: 'rounded-full',
-  rounded: 'rounded-[12px]',
+  rounded: 'rounded-xl',
 };
 
 const CHECKERBOARD_STYLE = {

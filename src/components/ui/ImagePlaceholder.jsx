@@ -8,7 +8,7 @@ export function ImagePlaceholder({
 }) {
   return (
     <div
-      className={`relative flex items-center justify-center bg-[#D9D9D9] text-[#8C8C8C] text-[14px] leading-[17px] font-normal select-none ${className}`}
+      className={`relative flex items-center justify-center bg-[#D9D9D9] text-[#8C8C8C] text-[14px] leading-4.25 font-normal select-none ${className}`}
       role="img"
       aria-label={label}
     >

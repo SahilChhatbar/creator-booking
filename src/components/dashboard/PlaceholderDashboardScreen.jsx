@@ -48,12 +48,12 @@ export function PlaceholderDashboardScreen({
 
   return (
     <div className="min-h-full bg-white">
-      <div className="mx-auto flex max-w-[1180px] flex-col gap-6 px-7 py-8 lg:px-10">
-        <div>
-          <h1 className="font-sans text-[24px] leading-[31px] font-semibold tracking-[-0.02em] text-[#18171D]">
+      <div className="mx-auto flex w-full max-w-293.5 flex-col gap-6 px-7 py-8 lg:pl-10 lg:pr-10">
+        <div className="flex flex-col gap-6">
+          <h1 className="font-sans text-[24px] leading-7.75 font-semibold tracking-[-0.02em] text-[#18171D]">
             {heading}
           </h1>
-          <p className="mt-1 font-sans text-[14px] leading-[18px] text-[#5F5F69]">
+          <p className="font-sans text-[14px] leading-4.5 text-[#5F5F69]">
             {meta.subtitle}
           </p>
         </div>
@@ -63,10 +63,10 @@ export function PlaceholderDashboardScreen({
           {[0, 1, 2, 3].map((idx) => (
             <div
               key={idx}
-              className="flex h-[110px] flex-col items-start gap-2.5 rounded-[14px] border border-[#E2E0E6] bg-white p-5"
+              className="flex h-27.5 flex-col items-start gap-2.5 rounded-[14px] border border-[#E2E0E6] bg-white p-5"
             >
-              <span className="h-[10px] w-[90px] rounded-[5px] bg-[#D8D5CF]" />
-              <span className="h-[22px] w-[60px] rounded-[6px] bg-[#E2E0E6]" />
+              <span className="h-2.5 w-22.5 rounded-[5px] bg-[#D8D5CF]" />
+              <span className="h-5.5 w-15 rounded-md bg-[#E2E0E6]" />
             </div>
           ))}
         </div>
@@ -76,14 +76,14 @@ export function PlaceholderDashboardScreen({
           {[0, 1].map((panel) => (
             <div
               key={panel}
-              className="flex h-[380px] flex-col items-start gap-3 rounded-[14px] border border-[#E2E0E6] bg-white p-5"
+              className="flex h-95 flex-col items-start gap-3 rounded-[14px] border border-[#E2E0E6] bg-white p-5"
             >
-              <span className="h-[10px] w-full max-w-[320px] rounded-[5px] bg-[#D8D5CF]" />
-              <span className="h-[10px] w-[220px] rounded-[5px] bg-[#E2E0E6]" />
-              <span className="h-[10px] w-full max-w-[320px] rounded-[5px] bg-[#E2E0E6]" />
-              <span className="h-[10px] w-[220px] rounded-[5px] bg-[#E2E0E6]" />
-              <span className="h-[10px] w-full max-w-[320px] rounded-[5px] bg-[#E2E0E6]" />
-              <span className="h-[10px] w-[220px] rounded-[5px] bg-[#E2E0E6]" />
+              <span className="h-2.5 w-full max-w-[320px] rounded-[5px] bg-[#D8D5CF]" />
+              <span className="h-2.5 w-55 rounded-[5px] bg-[#E2E0E6]" />
+              <span className="h-2.5 w-full max-w-[320px] rounded-[5px] bg-[#E2E0E6]" />
+              <span className="h-2.5 w-55 rounded-[5px] bg-[#E2E0E6]" />
+              <span className="h-2.5 w-full max-w-[320px] rounded-[5px] bg-[#E2E0E6]" />
+              <span className="h-2.5 w-55 rounded-[5px] bg-[#E2E0E6]" />
             </div>
           ))}
         </div>

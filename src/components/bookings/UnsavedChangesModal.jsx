@@ -25,14 +25,14 @@ export function UnsavedChangesModal({
       closeOnBackdrop={!isSaving}
       closeOnEscape={!isSaving}
       ariaLabel={title}
-      className="!rounded-[18px] !border-0 p-6 shadow-[0px_8px_24px_rgba(0,0,0,0.2)]"
+      className="rounded-[18px]! border-0! p-6 shadow-[0px_8px_24px_rgba(0,0,0,0.2)]"
     >
       <div className="flex flex-col gap-3.5">
-        <h2 className="font-sans text-[18px] leading-[23px] font-semibold text-[#18171D]">
+        <h2 className="font-sans text-[18px] leading-5.75 font-semibold text-[#18171D]">
           {title}
         </h2>
 
-        <p className="font-sans text-[14px] leading-[21px] text-[#5F5F69]">
+        <p className="font-sans text-[14px] leading-5.25 text-[#5F5F69]">
           {description}
         </p>
 
@@ -41,7 +41,7 @@ export function UnsavedChangesModal({
             type="button"
             disabled={isSaving}
             onClick={onDiscard}
-            className="inline-flex h-[42px] flex-1 items-center justify-center rounded-[10px] border border-[#E2E0E6] bg-white px-[18px] font-sans text-[14px] leading-[18px] font-semibold text-[#18171D] transition-colors hover:bg-[#FAFAF8] disabled:opacity-60"
+            className="inline-flex h-10.5 flex-1 items-center justify-center rounded-[10px] border border-[#E2E0E6] bg-white px-4.5 font-sans text-[14px] leading-4.5 font-semibold text-[#18171D] transition-colors hover:bg-[#FAFAF8] disabled:opacity-60"
           >
             Discard
           </button>
@@ -49,7 +49,7 @@ export function UnsavedChangesModal({
             type="button"
             disabled={isSaving}
             onClick={onSaveAndLeave}
-            className="inline-flex h-[40px] flex-1 items-center justify-center rounded-[10px] bg-[#18171D] px-[18px] font-sans text-[14px] leading-[18px] font-semibold text-white transition-colors hover:bg-[#2E2D36] disabled:cursor-wait disabled:bg-[#353241]"
+            className="inline-flex h-10.5 flex-1 items-center justify-center rounded-[10px] bg-[#18171D] px-4.5 font-sans text-[14px] leading-4.5 font-semibold text-white transition-colors hover:bg-[#2E2D36] disabled:cursor-wait disabled:bg-[#353241]"
           >
             {isSaving ? 'Saving…' : primaryLabel}
           </button>
@@ -59,7 +59,7 @@ export function UnsavedChangesModal({
           type="button"
           disabled={isSaving}
           onClick={onKeepEditing}
-          className="w-full py-0.5 text-center font-sans text-[13px] leading-[17px] font-semibold text-[#353241] transition-colors hover:text-[#18171D] disabled:opacity-60"
+          className="w-full p-0 text-center font-sans text-[13px] leading-4.25 font-semibold text-[#353241] transition-colors hover:text-[#18171D] disabled:opacity-60"
         >
           {cancelLabel}
         </button>

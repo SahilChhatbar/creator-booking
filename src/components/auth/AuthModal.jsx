@@ -16,7 +16,7 @@ import {
 } from '../ui';
 import { MailIcon, OutlineWarningIcon } from '../icons/AuthIcons';
 
-function PhoneAssetIcon({ className = 'w-[16px] h-[16px]' }) {
+function PhoneAssetIcon({ className = 'w-4 h-4' }) {
   return (
     <img
       src={phoneImg}
@@ -111,6 +111,7 @@ export function AuthModal({
   const [otpSeconds, setOtpSeconds] = useState(OTP_RESEND_SECONDS);
   const [resent, setResent] = useState(false);
   const [fieldError, setFieldError] = useState('');
+  const [emailCommitted, setEmailCommitted] = useState(false);
 
   useEffect(() => {
     if (step !== 'otp' || otpSeconds <= 0) return undefined;
@@ -141,6 +142,7 @@ export function AuthModal({
   const handleToggleMode = () => {
     setMode((prev) => (prev === 'email' ? 'phone' : 'email'));
     setIdentifier('');
+    setEmailCommitted(false);
     setFieldError('');
   };
 
@@ -149,6 +151,7 @@ export function AuthModal({
     if (!canContinue) return;
 
     if (mode === 'email' && !EMAIL_PATTERN.test(trimmedIdentifier)) {
+      setEmailCommitted(false);
       setFieldError('Please enter a valid email address.');
       return;
     }
@@ -193,6 +196,7 @@ export function AuthModal({
     setShowPassword(false);
     setOtp('');
     setResent(false);
+    setEmailCommitted(mode === 'email' && EMAIL_PATTERN.test(trimmedIdentifier));
     setFieldError('');
     setStep('identify');
   };
@@ -264,13 +268,13 @@ export function AuthModal({
       type="button"
       onClick={onClick}
       aria-label="Go back"
-      className="inline-flex items-center justify-center w-[16px] h-[16px] opacity-75 hover:opacity-100 transition-opacity cursor-pointer bg-transparent border-0 p-0"
+      className="inline-flex items-center justify-center w-4 h-4 opacity-75 hover:opacity-100 transition-opacity cursor-pointer bg-transparent border-0 p-0"
     >
       <img
         src={backArrowImg}
         alt=""
         aria-hidden="true"
-        className="w-[12px] h-[10px] object-contain"
+        className="w-3 h-2.5 object-contain"
       />
     </button>
   );
@@ -289,10 +293,27 @@ export function AuthModal({
         src={eyeImg}
         alt=""
         aria-hidden="true"
-        className="w-[20px] h-[14px] object-contain"
+        className="w-5 h-3.5 object-contain"
       />
     </button>
   );
+
+  const authTopOffset =
+    step === 'identify'
+      ? mode === 'phone'
+        ? 262
+        : emailCommitted && !fieldError
+          ? 223
+          : 174.5
+      : step === 'password' ||
+          step === 'recovery-request' ||
+          step === 'recovery-sent'
+        ? 251
+        : step === 'create-password'
+          ? 267
+          : step === 'otp'
+            ? 287
+            : undefined;
 
   return (
     <Modal
@@ -302,16 +323,17 @@ export function AuthModal({
       padding="none"
       radius="lg"
       backdrop={step === 'identify' ? 'lightBlur' : 'frosted'}
+      topOffset={authTopOffset}
       ariaLabelledBy={titleId}
     >
       {step === 'identify' && (
         <div className="flex flex-col items-start w-full">
           {/* Section A */}
           <div
-            className={`w-full self-stretch flex flex-col items-center px-6 pt-8 sm:px-[48px] sm:pt-[48px] gap-[24px] ${
+            className={`w-full self-stretch flex flex-col items-center px-6 pt-8 sm:px-12 sm:pt-12 gap-6 ${
               mode === 'email'
-                ? 'pb-6 sm:pb-[32px]'
-                : 'pb-8 sm:pb-[40px]'
+                ? 'pb-6 sm:pb-8'
+                : 'pb-6 sm:pb-8.25'
             }`}
           >
             <AvatarPlaceholder
@@ -322,14 +344,14 @@ export function AuthModal({
               variant="checkerboard"
             />
 
-            <div className="w-full self-stretch flex flex-col items-start gap-[4px]">
+            <div className="w-full self-stretch flex flex-col items-start gap-1">
               <h2
                 id={titleId}
-                className="w-full self-stretch font-geist font-semibold text-[20px] leading-[28px] text-center text-[#353241] m-0"
+                className="w-full self-stretch font-geist font-semibold text-[20px] leading-7 text-center text-[#353241] m-0"
               >
                 {title}
               </h2>
-              <p className="w-full self-stretch font-geist font-normal text-[16px] leading-[24px] text-center text-[#5F5F69] m-0">
+              <p className="w-full self-stretch font-geist font-normal text-[16px] leading-6 text-center text-[#5F5F69] m-0">
                 {subtitle}
               </p>
             </div>
@@ -337,12 +359,12 @@ export function AuthModal({
             <form
               onSubmit={handleIdentifySubmit}
               noValidate
-              className="w-full self-stretch flex flex-col gap-[24px]"
+              className="w-full self-stretch flex flex-col gap-6"
             >
-              <div className="w-full self-stretch flex flex-row justify-between items-center gap-2 min-h-[24px]">
+              <div className="w-full self-stretch flex flex-row justify-between items-center gap-2 min-h-6">
                 <label
                   htmlFor={fieldId}
-                  className="font-geist font-semibold text-[16px] leading-[24px] text-[#353241]"
+                  className="font-geist font-semibold text-[16px] leading-6 text-[#353241]"
                 >
                   {config.label}
                 </label>
@@ -350,9 +372,9 @@ export function AuthModal({
                 <button
                   type="button"
                   onClick={handleToggleMode}
-                  className="inline-flex flex-row items-center gap-[6px] h-[24px] font-geist font-semibold text-[16px] leading-[24px] text-[#5F5F69] hover:text-[#353241] transition-colors cursor-pointer bg-transparent border-0 p-0 whitespace-nowrap"
+                  className="inline-flex flex-row items-center gap-1.5 h-6 font-geist font-semibold text-[16px] leading-6 text-[#5F5F69] hover:text-[#353241] transition-colors cursor-pointer bg-transparent border-0 p-0 whitespace-nowrap"
                 >
-                  <ToggleIcon className="w-[16px] h-[16px] text-[#353241]" />
+                  <ToggleIcon className="w-4 h-4 text-[#353241]" />
                   <span>{config.toggleText}</span>
                 </button>
               </div>
@@ -364,8 +386,21 @@ export function AuthModal({
                 autoComplete={config.autoComplete}
                 error={Boolean(fieldError)}
                 value={identifier}
+                onBlur={(event) => {
+                  const val = event.currentTarget.value.trim();
+                  if (
+                    mode === 'email' &&
+                    val.length > 0 &&
+                    EMAIL_PATTERN.test(val) &&
+                    !fieldError
+                  ) {
+                    setEmailCommitted(true);
+                  }
+                }}
                 onChange={(event) => {
-                  setIdentifier(event.target.value);
+                  const next = event.target.value;
+                  setIdentifier(next);
+                  if (!next.trim()) setEmailCommitted(false);
                   if (fieldError) setFieldError('');
                 }}
               />
@@ -373,9 +408,9 @@ export function AuthModal({
               {fieldError && (
                 <p
                   role="alert"
-                  className="w-full flex flex-row items-center gap-[6px] font-sans font-normal text-[12px] leading-[15px] text-[#DB332E] m-0"
+                  className="w-full flex flex-row items-center gap-1.5 font-sans font-normal text-[12px] leading-3.75 text-[#DB332E] m-0"
                 >
-                  <OutlineWarningIcon className="w-[14px] h-[14px] text-[#353241] shrink-0" />
+                  <OutlineWarningIcon className="w-3.5 h-3.5 text-[#353241] shrink-0" />
                   <span>{fieldError}</span>
                 </p>
               )}
@@ -399,7 +434,7 @@ export function AuthModal({
               <Divider spacing="none" />
 
               {/* Section B */}
-              <div className="w-full self-stretch flex flex-col items-start px-6 pt-6 pb-8 sm:px-[48px] sm:pt-[32px] sm:pb-[48px] gap-[12px]">
+              <div className="w-full self-stretch flex flex-col items-start px-6 pt-6 pb-8 sm:px-12 sm:pt-8 sm:pb-12 gap-3">
                 <Button
                   variant="secondary"
                   color="subtle"
@@ -411,7 +446,7 @@ export function AuthModal({
                       src={googleImg}
                       alt=""
                       aria-hidden="true"
-                      className="w-[20px] h-[20px] object-contain"
+                      className="w-5 h-5 object-contain"
                     />
                   }
                   onClick={onGoogleSignIn}
@@ -429,7 +464,7 @@ export function AuthModal({
                       src={appleImg}
                       alt=""
                       aria-hidden="true"
-                      className="w-[20px] h-[20px] object-contain"
+                      className="w-5 h-5 object-contain"
                     />
                   }
                   onClick={onAppleSignIn}
@@ -443,24 +478,24 @@ export function AuthModal({
       )}
 
       {step === 'otp' && (
-        <div className="w-full self-stretch flex flex-col items-start px-6 py-[40px] sm:p-[48px] gap-[24px]">
+        <div className="w-full self-stretch flex flex-col items-start px-6 py-10 sm:p-12 gap-6">
           {renderBackArrowButton(handleBackToIdentify)}
 
-          <div className="w-full self-stretch flex flex-col items-start gap-[4px]">
+          <div className="w-full self-stretch flex flex-col items-start gap-1">
             <h2
               id={titleId}
-              className="w-full self-stretch font-geist font-medium text-[18px] leading-[28px] text-left text-[#353241] m-0"
+              className="w-full self-stretch font-geist font-medium text-[18px] leading-7 text-left text-[#353241] m-0"
             >
               Enter verification code
             </h2>
-            <p className="w-full self-stretch font-geist font-normal text-[16px] leading-[24px] text-left text-[#5F5F69] m-0">
+            <p className="w-full self-stretch font-geist font-normal text-[16px] leading-6 text-left text-[#5F5F69] m-0">
               We sent a 6-digit code to {trimmedIdentifier}.
             </p>
           </div>
 
           <form
             onSubmit={handleOtpSubmit}
-            className="w-full self-stretch flex flex-col gap-[24px]"
+            className="w-full self-stretch flex flex-col gap-6"
           >
             <OtpInput
               length={6}
@@ -476,26 +511,26 @@ export function AuthModal({
             {fieldError && (
               <p
                 role="alert"
-                className="w-full flex flex-row items-center gap-[6px] font-sans font-normal text-[12px] leading-[15px] text-[#DB332E] m-0"
+                className="w-full flex flex-row items-center gap-1.5 font-sans font-normal text-[12px] leading-3.75 text-[#DB332E] m-0"
               >
-                <OutlineWarningIcon className="w-[14px] h-[14px] text-[#353241] shrink-0" />
+                <OutlineWarningIcon className="w-3.5 h-3.5 text-[#353241] shrink-0" />
                 <span>{fieldError}</span>
               </p>
             )}
 
-            <div className="w-full self-stretch flex flex-row justify-center items-start gap-[4px] h-[16px]">
-              <span className="font-geist font-normal text-[12px] leading-[16px] text-[#5F5F69]">
+            <div className="w-full self-stretch flex flex-row justify-center items-start gap-1 h-4">
+              <span className="font-geist font-normal text-[12px] leading-4 text-[#5F5F69]">
                 Didn&apos;t get a code?
               </span>
               {otpSeconds > 0 ? (
-                <span className="font-geist font-normal text-[12px] leading-[16px] text-[#353241] tabular-nums">
+                <span className="font-geist font-normal text-[12px] leading-4 text-[#353241] tabular-nums">
                   Resend in 00:{String(otpSeconds).padStart(2, '0')}
                 </span>
               ) : (
                 <button
                   type="button"
                   onClick={handleResendOtp}
-                  className="font-geist font-medium text-[12px] leading-[16px] text-[#353241] underline hover:opacity-75 cursor-pointer bg-transparent border-0 p-0"
+                  className="font-geist font-medium text-[12px] leading-4 text-[#353241] underline hover:opacity-75 cursor-pointer bg-transparent border-0 p-0"
                 >
                   Resend code
                 </button>
@@ -518,7 +553,7 @@ export function AuthModal({
       )}
 
       {step === 'password' && (
-        <div className="w-full self-stretch flex flex-col items-start px-6 py-[42px] sm:px-[48px] sm:py-[48px] gap-[24px]">
+        <div className="w-full self-stretch flex flex-col items-start px-6 py-10.5 sm:px-12 sm:py-12 gap-6">
           {renderBackArrowButton(handleBackToIdentify)}
 
           <IdentifierBanner
@@ -529,52 +564,54 @@ export function AuthModal({
             variant="subtle"
           />
 
-          <div className="w-full self-stretch flex flex-col items-start gap-[4px]">
+          <div className="w-full self-stretch flex flex-col items-start gap-1">
             <h2
               id={titleId}
-              className="w-full self-stretch font-geist font-semibold text-[20px] leading-[28px] text-left text-[#353241] m-0"
+              className="w-full self-stretch font-geist font-semibold text-[20px] leading-7 text-left text-[#353241] m-0"
             >
               Enter your password
             </h2>
-            <p className="w-full self-stretch font-geist font-normal text-[16px] leading-[24px] text-left text-[#5F5F69] m-0">
+            <p className="w-full self-stretch font-geist font-normal text-[16px] leading-6 text-left text-[#5F5F69] m-0">
               Welcome back! Enter your password to continue.
             </p>
           </div>
 
           <form
             onSubmit={handlePasswordSubmit}
-            className="w-full self-stretch flex flex-col gap-[24px]"
+            className="w-full self-stretch flex flex-col gap-6"
           >
-            <div className="w-full self-stretch flex flex-col gap-[12px]">
-              <Textfield
-                id={passwordId}
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Enter your password"
-                autoComplete="current-password"
-                error={Boolean(fieldError)}
-                value={password}
-                onChange={(event) => {
-                  setPassword(event.target.value);
-                  if (fieldError) setFieldError('');
-                }}
-                rightAdornment={renderPasswordVisibilityToggle()}
-              />
+            <div className="w-full self-stretch flex flex-col gap-3">
+              <div className="w-full self-stretch flex flex-col gap-2">
+                <Textfield
+                  id={passwordId}
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                  error={Boolean(fieldError)}
+                  value={password}
+                  onChange={(event) => {
+                    setPassword(event.target.value);
+                    if (fieldError) setFieldError('');
+                  }}
+                  rightAdornment={renderPasswordVisibilityToggle()}
+                />
 
-              {fieldError && (
-                <p
-                  role="alert"
-                  className="w-full flex flex-row items-center gap-[6px] font-sans font-normal text-[12px] leading-[15px] text-[#DB332E] m-0"
-                >
-                  <OutlineWarningIcon className="w-[14px] h-[14px] text-[#353241] shrink-0" />
-                  <span>{fieldError}</span>
-                </p>
-              )}
+                {fieldError && (
+                  <p
+                    role="alert"
+                    className="w-full flex flex-row items-center gap-1.5 font-sans font-normal text-[12px] leading-3.75 text-[#DB332E] m-0"
+                  >
+                    <OutlineWarningIcon className="w-3.5 h-3.5 text-[#353241] shrink-0" />
+                    <span>{fieldError}</span>
+                  </p>
+                )}
+              </div>
 
               <div className="w-full flex justify-end">
                 <button
                   type="button"
                   onClick={handleOpenRecovery}
-                  className="font-geist font-semibold text-[14px] leading-[20px] text-[#353241] hover:underline cursor-pointer bg-transparent border-0 p-0"
+                  className="font-geist font-semibold text-[14px] leading-5 text-[#353241] hover:underline cursor-pointer bg-transparent border-0 p-0"
                 >
                   Forgot password?
                 </button>
@@ -597,7 +634,7 @@ export function AuthModal({
       )}
 
       {step === 'create-password' && (
-        <div className="w-full self-stretch flex flex-col items-start px-6 py-[42px] sm:p-[48px] gap-[24px]">
+        <div className="w-full self-stretch flex flex-col items-start px-6 py-10.5 sm:p-12 gap-6">
           {renderBackArrowButton(handleBackToIdentify)}
 
           <IdentifierBanner
@@ -608,14 +645,14 @@ export function AuthModal({
             variant="subtle"
           />
 
-          <div className="w-full self-stretch flex flex-col items-start gap-[4px]">
+          <div className="w-full self-stretch flex flex-col items-start gap-1">
             <h2
               id={titleId}
-              className="w-full self-stretch font-geist font-medium text-[18px] leading-[28px] text-left text-[#353241] m-0"
+              className="w-full self-stretch font-geist font-medium text-[18px] leading-7 text-left text-[#353241] m-0"
             >
               Create a password
             </h2>
-            <p className="w-full self-stretch font-geist font-normal text-[16px] leading-[24px] text-left text-[#5F5F69] m-0">
+            <p className="w-full self-stretch font-geist font-normal text-[16px] leading-6 text-left text-[#5F5F69] m-0">
               You&apos;re creating a new Creators.app account.
             </p>
           </div>
@@ -623,9 +660,9 @@ export function AuthModal({
           <form
             onSubmit={handleCreateAccountSubmit}
             noValidate
-            className="w-full self-stretch flex flex-col gap-[24px]"
+            className="w-full self-stretch flex flex-col gap-6"
           >
-            <div className="w-full self-stretch flex flex-col gap-[12px]">
+            <div className="w-full self-stretch flex flex-col gap-3">
               <Textfield
                 id={passwordId}
                 type={showPassword ? 'text' : 'password'}
@@ -654,13 +691,13 @@ export function AuthModal({
               {showWeakPasswordError ? (
                 <p
                   role="alert"
-                  className="w-full flex flex-row items-center gap-[6px] font-sans font-normal text-[12px] leading-[15px] text-[#DB332E] m-0"
+                  className="w-full flex flex-row items-center gap-1.5 font-sans font-normal text-[12px] leading-3.75 text-[#DB332E] m-0"
                 >
-                  <OutlineWarningIcon className="w-[14px] h-[14px] text-[#353241] shrink-0" />
+                  <OutlineWarningIcon className="w-3.5 h-3.5 text-[#353241] shrink-0" />
                   <span>{newPasswordValidationError}</span>
                 </p>
               ) : (
-                <p className="w-full font-sans font-normal text-[12px] leading-[15px] text-[#6C6C77] m-0">
+                <p className="w-full font-sans font-normal text-[12px] leading-3.75 text-[#6C6C77] m-0">
                   Use 8+ characters with a mix of letters, numbers &amp; symbols.
                 </p>
               )}
@@ -682,7 +719,7 @@ export function AuthModal({
       )}
 
       {step === 'recovery-request' && (
-        <div className="w-full self-stretch flex flex-col items-start px-6 py-[40px] sm:p-[48px] gap-[24px]">
+        <div className="w-full self-stretch flex flex-col items-start px-6 py-10 sm:p-12 gap-6">
           {renderBackArrowButton(() => {
             setFieldError('');
             setStep('password');
@@ -696,14 +733,14 @@ export function AuthModal({
             variant="subtle"
           />
 
-          <div className="w-full self-stretch flex flex-col items-start gap-[4px]">
+          <div className="w-full self-stretch flex flex-col items-start gap-1">
             <h2
               id={titleId}
-              className="w-full self-stretch font-geist font-medium text-[18px] leading-[28px] text-left text-[#353241] m-0"
+              className="w-full self-stretch font-geist font-medium text-[18px] leading-7 text-left text-[#353241] m-0"
             >
               Reset your password
             </h2>
-            <p className="w-full self-stretch font-geist font-normal text-[16px] leading-[24px] text-left text-[#5F5F69] m-0">
+            <p className="w-full self-stretch font-geist font-normal text-[16px] leading-6 text-left text-[#5F5F69] m-0">
               We&apos;ll send a reset link to the{' '}
               {mode === 'phone' ? 'mobile number' : 'email'} above.
             </p>
@@ -723,7 +760,7 @@ export function AuthModal({
       )}
 
       {step === 'recovery-sent' && (
-        <div className="w-full self-stretch flex flex-col items-start px-6 py-[40px] sm:p-[48px] gap-[24px]">
+        <div className="w-full self-stretch flex flex-col items-start px-6 py-10 sm:p-12 gap-6">
           {renderBackArrowButton(() => setStep('recovery-request'))}
 
           <IdentifierBanner
@@ -734,14 +771,14 @@ export function AuthModal({
             variant="subtle"
           />
 
-          <div className="w-full self-stretch flex flex-col items-start gap-[4px]">
+          <div className="w-full self-stretch flex flex-col items-start gap-1">
             <h2
               id={titleId}
-              className="w-full self-stretch font-geist font-medium text-[18px] leading-[28px] text-left text-[#353241] m-0"
+              className="w-full self-stretch font-geist font-medium text-[18px] leading-7 text-left text-[#353241] m-0"
             >
               Check your inbox
             </h2>
-            <p className="w-full self-stretch font-geist font-normal text-[16px] leading-[24px] text-left text-[#5F5F69] m-0">
+            <p className="w-full self-stretch font-geist font-normal text-[16px] leading-6 text-left text-[#5F5F69] m-0">
               We&apos;ve sent a password reset link to {trimmedIdentifier}.
             </p>
           </div>
@@ -760,12 +797,12 @@ export function AuthModal({
             Back to Log In
           </Button>
 
-          <p className="font-sans font-normal text-[13px] leading-[16px] text-[#6C6C77] m-0">
+          <p className="font-sans font-normal text-[13px] leading-4 text-[#6C6C77] m-0">
             Didn&apos;t get it?{' '}
             <button
               type="button"
               onClick={handleResendLink}
-              className="font-sans font-normal text-[13px] leading-[16px] text-[#6C6C77] hover:text-[#18171D] underline cursor-pointer bg-transparent border-0 p-0"
+              className="font-sans font-normal text-[13px] leading-4 text-[#6C6C77] hover:text-[#18171D] underline cursor-pointer bg-transparent border-0 p-0"
             >
               {resent ? 'Resent link ✓' : 'Resend link'}
             </button>

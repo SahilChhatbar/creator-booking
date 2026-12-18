@@ -9,7 +9,7 @@ function CaretDownIcon() {
       src={dropTriangleIcon}
       alt=""
       aria-hidden="true"
-      className="h-[11px] w-[11px] shrink-0 object-contain"
+      className="h-2.75 w-2.75 shrink-0 object-contain"
     />
   );
 }
@@ -114,11 +114,11 @@ export function TimeBlockEditor({
       <div
         role="listbox"
         aria-label={`${dayLabel} ${field} time options`}
-        className="absolute top-[calc(100%+6px)] left-0 z-40 w-[190px] rounded-[10px] border border-[#E6E3DE] bg-white px-[6px] pt-[6px] pb-[10px] shadow-[0px_8px_24px_rgba(0,0,0,0.14)]"
+        className="absolute top-[calc(100%+6px)] left-0 z-40 box-border flex w-47.5 flex-col gap-0.5 rounded-[10px] border border-[#E6E3DE] bg-white px-1.5 pt-1.5 pb-2.5 shadow-[0px_8px_24px_rgba(0,0,0,0.14)]"
       >
         <div
           ref={listRef}
-          className="preview-scrollbar flex max-h-[192px] flex-col gap-[2px] overflow-y-auto pr-0.5"
+          className="preview-scrollbar flex max-h-46 flex-col gap-0.5 overflow-y-auto pr-0.5"
         >
           {options.map((option) => {
             const inUse =
@@ -136,7 +136,7 @@ export function TimeBlockEditor({
                 data-selected={selected}
                 disabled={inUse}
                 onClick={() => handleSelectTime(field, option.label, option.minutes)}
-                className={`flex h-[31px] w-full shrink-0 items-center justify-between rounded-[6px] px-[10px] text-left font-sans text-[13px] leading-[17px] transition-colors ${
+                className={`flex h-7.75 w-full shrink-0 items-center justify-between rounded-md px-2.5 text-left font-sans text-[13px] leading-4.25 transition-colors ${
                   inUse
                     ? 'cursor-not-allowed text-[#BEBDC4]'
                     : selected
@@ -146,7 +146,7 @@ export function TimeBlockEditor({
               >
                 <span>{option.label}</span>
                 {inUse ? (
-                  <span className="text-[10px] leading-[13px] font-medium text-[#BEBDC4]">
+                  <span className="text-[10px] leading-3.25 font-medium text-[#BEBDC4]">
                     In use
                   </span>
                 ) : selected ? (
@@ -159,8 +159,8 @@ export function TimeBlockEditor({
           })}
         </div>
 
-        <div className="my-[6px] h-px w-full bg-[#E6E3DE]" />
-        <p className="px-[4px] font-sans text-[11px] leading-[14px] text-[#8A8A96]">
+        <div className="my-1.5 h-px w-full bg-[#E6E3DE]" />
+        <p className="px-1 font-sans text-[11px] leading-3.5 text-[#8A8A96]">
           Times already in your hours are greyed out.
         </p>
       </div>
@@ -170,7 +170,7 @@ export function TimeBlockEditor({
   return (
     <div
       ref={containerRef}
-      className="relative inline-flex items-center gap-[6px] rounded-[10px] bg-[#F3F2F0] px-[6px] py-[4px]"
+      className="relative box-border inline-flex h-10.5 w-71 items-center gap-1.5 rounded-[10px] bg-[#F3F2F0] px-1.5 py-1"
     >
       {/* Start time trigger */}
       <div className="relative">
@@ -181,7 +181,7 @@ export function TimeBlockEditor({
           onClick={() =>
             setOpenField((current) => (current === 'start' ? null : 'start'))
           }
-          className={`flex h-[34px] min-w-[92px] items-center justify-between gap-[6px] rounded-[8px] bg-white px-[10px] font-sans text-[13px] leading-[17px] font-medium text-[#18171D] transition-colors ${
+          className={`flex h-8.5 min-w-23 items-center justify-between gap-1.5 rounded-lg bg-white px-2.5 font-sans text-[13px] leading-4.25 font-medium text-[#18171D] transition-colors ${
             openField === 'start'
               ? 'border-[1.5px] border-[#18171D]'
               : 'border border-[#E6E3DE] hover:border-[#C7C3BC]'
@@ -204,7 +204,7 @@ export function TimeBlockEditor({
           onClick={() =>
             setOpenField((current) => (current === 'end' ? null : 'end'))
           }
-          className={`flex h-[34px] min-w-[92px] items-center justify-between gap-[6px] rounded-[8px] bg-white px-[10px] font-sans text-[13px] leading-[17px] font-medium text-[#18171D] transition-colors ${
+          className={`flex h-8.5 min-w-23 items-center justify-between gap-1.5 rounded-lg bg-white px-2.5 font-sans text-[13px] leading-4.25 font-medium text-[#18171D] transition-colors ${
             openField === 'end'
               ? 'border-[1.5px] border-[#18171D]'
               : 'border border-[#E6E3DE] hover:border-[#C7C3BC]'
@@ -221,7 +221,7 @@ export function TimeBlockEditor({
         type="button"
         onClick={onConfirm}
         aria-label="Confirm time block"
-        className="inline-flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-[8px] bg-[#18171D] text-white transition-colors hover:bg-[#2E2D36]"
+        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#18171D] text-white transition-colors hover:bg-[#2E2D36]"
       >
         <CheckIcon size={14} />
       </button>
@@ -231,13 +231,13 @@ export function TimeBlockEditor({
         type="button"
         onClick={onCancel}
         aria-label="Cancel or remove time block"
-        className="inline-flex h-[28px] w-[28px] shrink-0 items-center justify-center rounded-[8px] border border-[#E6E3DE] bg-transparent transition-colors hover:bg-white"
+        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E6E3DE] bg-transparent transition-colors hover:bg-white"
       >
         <img
           src={crossIcon}
           alt=""
           aria-hidden="true"
-          className="h-[10px] w-[10px] object-contain"
+          className="h-2.5 w-2.5 object-contain"
         />
       </button>
     </div>

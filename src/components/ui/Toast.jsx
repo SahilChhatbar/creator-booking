@@ -22,7 +22,7 @@ export function Toast({
     <div
       role="status"
       aria-live="polite"
-      className={`fixed bottom-8 left-1/2 z-50 inline-flex -translate-x-1/2 items-center gap-3 rounded-[12px] px-4 py-3 shadow-[0px_8px_24px_rgba(0,0,0,0.25)] ${
+      className={`fixed bottom-8 left-1/2 z-50 inline-flex -translate-x-1/2 items-center gap-3 rounded-xl px-4 py-3 shadow-[0px_8px_24px_rgba(0,0,0,0.25)] ${
         variantClasses[variant] || variantClasses.success
       } ${className}`}
     >
@@ -46,14 +46,14 @@ export function Toast({
           />
         </svg>
       )}
-      <span className="whitespace-nowrap font-sans text-[13px] leading-[17px] font-medium">
+      <span className="whitespace-nowrap font-sans text-[13px] leading-4.25 font-medium">
         {message}
       </span>
       {actionLabel && onAction && (
         <button
           type="button"
           onClick={onAction}
-          className="whitespace-nowrap font-sans text-[13px] leading-[17px] font-bold underline underline-offset-2 transition-opacity hover:opacity-85"
+          className="whitespace-nowrap font-sans text-[13px] leading-4.25 font-bold underline underline-offset-2 transition-opacity hover:opacity-85"
         >
           {actionLabel}
         </button>

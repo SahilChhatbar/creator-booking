@@ -1,11 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 const MODAL_SIZE_CLASSES = {
-  xs: 'max-w-[380px]',
-  sm: 'max-w-[440px]',
-  md: 'max-w-[526px]',
-  lg: 'max-w-[560px]',
-  xl: 'max-w-[640px]',
+  xs: 'max-w-95',
+  sm: 'max-w-110',
+  md: 'max-w-131.5',
+  lg: 'max-w-140',
+  xl: 'max-w-160',
 };
 
 const MODAL_PADDING_CLASSES = {
@@ -16,14 +16,14 @@ const MODAL_PADDING_CLASSES = {
 };
 
 const MODAL_RADIUS_CLASSES = {
-  md: 'rounded-[16px]',
-  lg: 'rounded-[24px]',
+  md: 'rounded-2xl',
+  lg: 'rounded-3xl',
 };
 
 const BACKDROP_CLASSES = {
   lightBlur: 'bg-white/80 backdrop-blur-[2px]',
   frosted: 'bg-white/50 backdrop-blur-[9.3px]',
-  scrim: 'bg-white/[0.17]',
+  scrim: 'bg-white/17',
   scrimDark: 'bg-[#18171D]/45',
   darkBlur: 'bg-black/40 backdrop-blur-[2px]',
   solid: 'bg-black/50',
@@ -40,18 +40,33 @@ export function Modal({
   padding = 'md',
   radius = 'md',
   backdrop = 'lightBlur',
+  align = 'center',
+  topOffset,
   closeOnBackdrop = true,
   closeOnEscape = true,
   className = '',
   ariaLabel,
   ariaLabelledBy,
 }) {
+  const onCloseRef = useRef(onClose);
+  const closeOnEscapeRef = useRef(closeOnEscape);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+    closeOnEscapeRef.current = closeOnEscape;
+  });
+
   useEffect(() => {
     if (!isOpen) return undefined;
 
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+
     const handleKeyDown = (event) => {
-      if (event.key === 'Escape' && closeOnEscape) {
-        onClose?.();
+      if (event.key === 'Escape' && closeOnEscapeRef.current) {
+        onCloseRef.current?.();
       }
     };
 
@@ -62,8 +77,11 @@ export function Modal({
     return () => {
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+      if (previouslyFocused && previouslyFocused.isConnected) {
+        previouslyFocused.focus();
+      }
     };
-  }, [isOpen, closeOnEscape, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -75,9 +93,18 @@ export function Modal({
   const backdropClass =
     BACKDROP_CLASSES[backdrop] ?? BACKDROP_CLASSES.lightBlur;
 
+  const hasTopOffset = topOffset != null;
+  let alignClass = 'items-center justify-center p-4';
+  if (hasTopOffset) {
+    alignClass = 'items-start justify-center p-4 overflow-y-auto modal-top-placed';
+  } else if (align === 'top') {
+    alignClass = 'items-start justify-center p-4 lg:pt-15 lg:pb-7 overflow-y-auto';
+  }
+
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${backdropClass}`}
+      className={`fixed inset-0 z-50 flex ${alignClass} ${backdropClass}`}
+      style={hasTopOffset ? { '--modal-top': `${topOffset}px` } : undefined}
       onClick={closeOnBackdrop ? onClose : undefined}
       role="dialog"
       aria-modal="true"
@@ -85,7 +112,7 @@ export function Modal({
       aria-labelledby={ariaLabelledBy}
     >
       <div
-        className={`box-border w-full ${sizeClass} ${paddingClass} ${radiusClass} bg-white border border-[#E2E0E6] shadow-[0px_4px_12px_rgba(0,0,0,0.08)] overflow-hidden ${className}`}
+        className={`box-border w-full ${sizeClass} ${paddingClass} ${radiusClass} bg-white border border-[#E2E0E6] shadow-[0px_4px_12px_rgba(0,0,0,0.08)] overflow-hidden ${hasTopOffset ? 'modal-top-placed-card' : ''} ${className}`}
         onClick={(event) => event.stopPropagation()}
       >
         {children}

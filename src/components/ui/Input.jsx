@@ -3,13 +3,13 @@ import { OutlineWarningIcon } from '../icons/AuthIcons';
 import { Textfield } from './Textfield';
 
 const LABEL_VARIANT_CLASSES = {
-  default: 'font-geist text-[16px] leading-[24px] font-semibold text-[#353241]',
-  compact: 'font-sans text-[13px] leading-[16px] font-medium text-[#5F5F69]',
+  default: 'font-geist text-[16px] leading-6 font-semibold text-[#353241]',
+  compact: 'font-sans text-[13px] leading-4 font-medium text-[#5F5F69]',
 };
 
 const FIELD_GAP_CLASSES = {
   default: 'gap-2',
-  compact: 'gap-[6px]',
+  compact: 'gap-1.5',
 };
 
 /**
@@ -77,14 +77,14 @@ export function Input({
       {error ? (
         <p
           role="alert"
-          className="flex flex-row items-center gap-[6px] font-sans font-normal text-[12px] leading-[15px] text-[#DB332E] m-0"
+          className="flex flex-row items-center gap-1.5 font-sans font-normal text-[12px] leading-3.75 text-[#DB332E] m-0"
         >
-          <OutlineWarningIcon className="w-[14px] h-[14px] text-[#353241] shrink-0" />
+          <OutlineWarningIcon className="w-3.5 h-3.5 text-[#353241] shrink-0" />
           <span>{error}</span>
         </p>
       ) : (
         helperText && (
-          <p className="font-sans text-[12px] leading-[15px] text-[#737373] m-0">
+          <p className="font-sans text-[12px] leading-3.75 text-[#737373] m-0">
             {helperText}
           </p>
         )

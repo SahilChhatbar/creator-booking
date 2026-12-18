@@ -1,11 +1,11 @@
 const SLIDER_SIZE_CLASSES = {
   sm: {
-    track: 'h-[3px]',
-    thumb: 'w-[14px] h-[14px]',
+    track: 'h-0.75',
+    thumb: 'w-3.5 h-3.5',
   },
   md: {
-    track: 'h-[4px]',
-    thumb: 'w-[18px] h-[18px]',
+    track: 'h-1',
+    thumb: 'w-4.5 h-4.5',
   },
 };
 
@@ -41,11 +41,11 @@ export function Slider({
 
   return (
     <div
-      className={`w-full flex flex-row items-center gap-[14px] h-[20px] ${className}`}
+      className={`w-full flex flex-row items-center gap-3.5 h-5 ${className}`}
     >
       {leftSlot && <div className="shrink-0 flex items-center">{leftSlot}</div>}
 
-      <div className="relative flex-1 flex items-center h-[20px]">
+      <div className="relative flex-1 flex items-center h-5">
         <div
           className={`w-full ${sizeConfig.track} bg-[#E2E0E6] rounded-full`}
         />

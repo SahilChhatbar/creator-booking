@@ -42,3 +42,19 @@ export function suggestNextSlot(existingSlots) {
     HALF_HOUR_TIMES[HALF_HOUR_TIMES.length - 1];
   return { start: startObj.label, end: endObj.label };
 }
+
+/**
+ * Extracts the start time from a range (e.g. "4:00 – 4:30 PM"), preserving AM/PM.
+ */
+export function extractStartTimeWithMeridiem(timeRange = '') {
+  const parts = String(timeRange).split(/[–-]/);
+  if (parts.length === 0) return '';
+  const startPart = parts[0].trim();
+  if (!startPart) return '';
+  if (/\b(AM|PM)\b/i.test(startPart)) return startPart;
+  const endPart = parts[parts.length - 1] || '';
+  const meridiemMatch = /\b(AM|PM)\b/i.exec(endPart);
+  return meridiemMatch
+    ? `${startPart} ${meridiemMatch[1].toUpperCase()}`
+    : startPart;
+}

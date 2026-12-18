@@ -1,4 +1,4 @@
-export function OutlineWarningIcon({ className = 'w-[28px] h-[28px]' }) {
+export function OutlineWarningIcon({ className = 'w-7 h-7' }) {
   return (
     <svg
       className={className}
@@ -17,7 +17,7 @@ export function OutlineWarningIcon({ className = 'w-[28px] h-[28px]' }) {
   );
 }
 
-export function WarningIcon({ className = 'w-[16px] h-[16px]' }) {
+export function WarningIcon({ className = 'w-4 h-4' }) {
   return (
     <svg
       className={className}
@@ -59,7 +59,7 @@ export function ImageIcon({ className = 'w-4 h-4' }) {
   );
 }
 
-export function BackArrowIcon({ className = 'w-[12px] h-[10px]' }) {
+export function BackArrowIcon({ className = 'w-3 h-2.5' }) {
   return (
     <svg
       className={className}

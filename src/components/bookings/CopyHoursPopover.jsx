@@ -98,77 +98,73 @@ export function CopyHoursPopover({
       ref={popoverRef}
       role="dialog"
       aria-label={`Copy ${sourceRow.day}'s hours`}
-      className="absolute top-[calc(100%+8px)] right-0 z-40 flex w-[280px] flex-col gap-[10px] rounded-[12px] border border-[#E6E3DE] bg-white p-4 shadow-[0px_8px_24px_rgba(0,0,0,0.16)]"
+      className="absolute top-[calc(100%+8px)] right-0 z-40 box-border flex w-70 flex-col items-start gap-2.5 rounded-xl border border-[#E6E3DE] bg-white p-4 shadow-[0px_8px_24px_rgba(0,0,0,0.16)]"
     >
-      <div>
-        <h3 className="font-sans text-[14px] leading-[18px] font-semibold text-[#18171D]">
-          Copy {sourceRow.day}&rsquo;s hours to
-        </h3>
-        <p className="mt-1 font-sans text-[12px] leading-[16px] text-[#5F5F69]">
-          {summaryText}
-        </p>
-      </div>
+      <h3 className="font-sans text-[14px] leading-4.5 font-semibold text-[#18171D]">
+        Copy {sourceRow.day}&rsquo;s hours to
+      </h3>
+      <p className="font-sans text-[12px] leading-4 text-[#5F5F69]">
+        {summaryText}
+      </p>
 
       {matchingDays.length > 0 && (
-        <div className="rounded-[8px] bg-[#F3F2F0] px-[10px] py-[8px] font-sans text-[12px] leading-[16px] text-[#353241]">
+        <div className="w-full rounded-lg bg-[#F3F2F0] px-2.5 py-2 font-sans text-[12px] leading-4 text-[#353241]">
           {formatDayList(matchingDays)}{' '}
           {matchingDays.length === 1 ? 'already has' : 'already have'} these
           hours — nothing to copy there.
         </div>
       )}
 
-      <div className="flex flex-col gap-0.5">
-        {targetDays.map((row) => {
-          const isSameHours = hasMatchingHours(sourceRow, row);
-          const isChecked = isSameHours || selectedIds.includes(row.id);
+      {targetDays.map((row) => {
+        const isSameHours = hasMatchingHours(sourceRow, row);
+        const isChecked = isSameHours || selectedIds.includes(row.id);
 
-          return (
-            <div
-              key={row.id}
-              onClick={isSameHours ? undefined : () => toggleDay(row.id)}
-              className={`flex items-center gap-[10px] py-[4px] ${
-                isSameHours ? 'cursor-default' : 'cursor-pointer'
+        return (
+          <div
+            key={row.id}
+            onClick={isSameHours ? undefined : () => toggleDay(row.id)}
+            className={`flex h-6.5 w-full items-center gap-2.5 py-1 ${
+              isSameHours ? 'cursor-default' : 'cursor-pointer'
+            }`}
+          >
+            <span onClick={(e) => e.stopPropagation()}>
+              <Checkbox
+                size="sm"
+                checked={isChecked}
+                disabled={isSameHours}
+                onChange={() => toggleDay(row.id)}
+                ariaLabel={`Copy hours to ${row.day}`}
+              />
+            </span>
+            <span
+              className={`flex-1 font-sans text-[13px] leading-4.25 font-medium ${
+                isSameHours ? 'text-[#8A8A96]' : 'text-[#353241]'
               }`}
             >
-              <span onClick={(e) => e.stopPropagation()}>
-                <Checkbox
-                  size="sm"
-                  checked={isChecked}
-                  disabled={isSameHours}
-                  onChange={() => toggleDay(row.id)}
-                  ariaLabel={`Copy hours to ${row.day}`}
-                />
+              {row.day}
+            </span>
+            {isSameHours ? (
+              <span className="font-sans text-[11px] leading-3.5 font-medium text-[#8A8A96]">
+                Same hours
               </span>
-              <span
-                className={`flex-1 font-sans text-[13px] leading-[17px] font-medium ${
-                  isSameHours ? 'text-[#8A8A96]' : 'text-[#353241]'
-                }`}
-              >
-                {row.day}
+            ) : !row.enabled ? (
+              <span className="font-sans text-[11px] leading-3.5 font-medium text-[#8A8A96]">
+                Turns it on
               </span>
-              {isSameHours ? (
-                <span className="font-sans text-[11px] leading-[14px] font-medium text-[#8A8A96]">
-                  Same hours
-                </span>
-              ) : !row.enabled ? (
-                <span className="font-sans text-[11px] leading-[14px] font-medium text-[#8A8A96]">
-                  Turns it on
-                </span>
-              ) : null}
-            </div>
-          );
-        })}
-      </div>
+            ) : null}
+          </div>
+        );
+      })}
 
-      <p className="font-sans text-[11px] leading-[14px] text-[#8A8A96]">
+      <p className="font-sans text-[11px] leading-3.5 text-[#8A8A96]">
         Replaces the hours on the days you pick.
       </p>
 
-      <div className="flex items-center justify-end gap-2 pt-0.5">
+      <div className="flex w-full items-center justify-end gap-2">
         <button
           type="button"
           onClick={onCancel}
-          className="inline-flex h-[35px] items-center justify-center rounded-[10px] border border-[#E6E3DE] bg-white px-[14px] font-sans text-[13px] leading-[17px] font-semibold text-[#18171D] transition-colors hover:bg-[#FAFAF8]"
+          className="inline-flex h-8.75 items-center justify-center rounded-[10px] border border-[#E6E3DE] bg-white px-3.5 font-sans text-[13px] leading-4.25 font-semibold text-[#18171D] transition-colors hover:bg-[#FAFAF8]"
         >
           Cancel
         </button>
@@ -176,7 +172,7 @@ export function CopyHoursPopover({
           type="button"
           disabled={count === 0}
           onClick={() => onApply(selectedIds)}
-          className="inline-flex h-[35px] items-center justify-center rounded-[10px] bg-[#18171D] px-[14px] font-sans text-[13px] leading-[17px] font-semibold text-white transition-colors hover:bg-[#2E2D36] disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-8.75 items-center justify-center rounded-[10px] bg-[#18171D] px-3.5 font-sans text-[13px] leading-4.25 font-semibold text-white transition-colors hover:bg-[#2E2D36] disabled:cursor-not-allowed disabled:opacity-40"
         >
           {applyLabel}
         </button>

@@ -17,7 +17,7 @@ export function Divider({ label, spacing = 'md', className = '' }) {
         className={`w-full flex items-center gap-3 ${spacingClass} ${className}`}
       >
         <div className="flex-1 h-px bg-[#F0EEEB]" />
-        <span className="text-[12px] leading-[15px] text-[#8C8C8C]">
+        <span className="text-[12px] leading-3.75 text-[#8C8C8C]">
           {label}
         </span>
         <div className="flex-1 h-px bg-[#F0EEEB]" />

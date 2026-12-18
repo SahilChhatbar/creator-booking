@@ -17,7 +17,7 @@ export function DashboardLayout({
       {/* Mobile top bar */}
       <div className="lg:hidden flex items-center justify-between px-4 py-3 bg-[#F5F6F9] border-b border-[#E2E0E6]">
         <div className="flex items-center gap-2">
-          <span className="w-[22px] h-[22px] rounded-[6px] bg-[#18171D]" />
+          <span className="w-5.5 h-5.5 rounded-md bg-[#18171D]" />
           <span className="font-geist font-semibold text-[15px] text-[#353241]">
             Creators.app
           </span>
@@ -27,14 +27,14 @@ export function DashboardLayout({
           onClick={() => setMobileMenuOpen((prev) => !prev)}
           aria-label="Toggle navigation menu"
           aria-expanded={mobileMenuOpen}
-          className="px-3 py-1.5 rounded-[8px] bg-white border border-[#E2E0E6] font-geist text-[13px] font-medium text-[#353241] cursor-pointer"
+          className="px-3 py-1.5 rounded-lg bg-white border border-[#E2E0E6] font-geist text-[13px] font-medium text-[#353241] cursor-pointer"
         >
           {mobileMenuOpen ? 'Close' : 'Menu'}
         </button>
       </div>
 
       {/* Desktop sticky sidebar */}
-      <div className="hidden lg:block lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto shrink-0">
+      <div className="hidden lg:block lg:sticky lg:top-0 lg:h-screen lg:max-h-256 lg:overflow-y-auto shrink-0">
         <DashboardSidebar
           onSelectItem={onSelectItem}
           onOpenWebsitePreview={onOpenWebsitePreview}

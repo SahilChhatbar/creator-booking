@@ -2,17 +2,17 @@ const BASE_CLASSES =
   'box-border inline-flex items-center justify-center gap-2 font-normal transition-colors duration-150 cursor-pointer select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4D4D4D] disabled:pointer-events-none whitespace-nowrap';
 
 const SIZE_CLASSES = {
-  sm: 'px-4 py-2 text-[14px] leading-[17px]',
-  md: 'px-6 py-3 text-[14px] leading-[17px]',
-  lg: 'h-[48px] px-6 py-2 font-geist font-semibold text-[16px] leading-[24px]',
+  sm: 'px-4 py-2 text-[14px] leading-4.25',
+  md: 'px-6 py-3 text-[14px] leading-4.25',
+  lg: 'h-12 px-6 py-2 font-geist font-semibold text-[16px] leading-6',
   social:
-    'h-[42px] px-6 py-2 gap-[10px] font-geist font-semibold text-[16px] leading-[24px]',
+    'h-10.5 px-6 py-2 gap-2.5 font-geist font-semibold text-[16px] leading-6',
 };
 
 const RADIUS_CLASSES = {
-  sm: 'rounded-[4px]',
-  md: 'rounded-[8px]',
-  lg: 'rounded-[12px]',
+  sm: 'rounded-sm',
+  md: 'rounded-lg',
+  lg: 'rounded-xl',
   full: 'rounded-full',
 };
 

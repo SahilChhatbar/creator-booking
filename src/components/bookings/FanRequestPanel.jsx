@@ -4,7 +4,7 @@ import crossIcon from '../../assets/cross.png';
 import phoneIcon from '../../assets/phone.png';
 import walletIcon from '../../assets/wallet.png';
 
-function VideoCameraIcon({ className = 'w-[15px] h-[15px] text-[#353241]' }) {
+function VideoCameraIcon({ className = 'w-3.75 h-3.75 text-[#353241]' }) {
   return (
     <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
       <rect x="1.5" y="4" width="9" height="8" rx="1.6" fill="currentColor" />
@@ -13,7 +13,7 @@ function VideoCameraIcon({ className = 'w-[15px] h-[15px] text-[#353241]' }) {
   );
 }
 
-function ClockIcon({ className = 'w-[11px] h-[11px] text-[#B06810]' }) {
+function ClockIcon({ className = 'w-2.75 h-2.75 text-[#B06810]' }) {
   return (
     <svg viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
       <circle cx="8" cy="8" r="6" stroke="currentColor" strokeWidth="1.4" />
@@ -53,7 +53,7 @@ export function FanRequestPanel({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex justify-end bg-[#18171D]/[0.22]"
+      className="fixed inset-0 z-40 flex justify-end bg-[#18171D]/22"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -64,28 +64,28 @@ export function FanRequestPanel({
         role="dialog"
         aria-modal="true"
         aria-label={`Request details from ${request.name}`}
-        className="flex h-full w-full max-w-[500px] flex-col gap-5 overflow-y-auto bg-white p-7 shadow-[-8px_0px_32px_rgba(0,0,0,0.16)] sm:rounded-l-[16px]"
+        className="flex h-full w-full max-w-125 flex-col gap-5 overflow-y-auto bg-white p-7 shadow-[-8px_0px_32px_rgba(0,0,0,0.16)] sm:rounded-l-2xl"
       >
         {/* Head */}
         <div className="flex items-start gap-3.5">
-          <span className="inline-flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-[#F5F6F9] font-sans text-[20px] leading-[26px] font-semibold text-[#353241]">
+          <span className="inline-flex h-13 w-13 shrink-0 items-center justify-center rounded-full bg-[#F5F6F9] font-sans text-[20px] leading-6.5 font-semibold text-[#353241]">
             {request.initial}
           </span>
 
           <div className="min-w-0 flex-1">
-            <h2 className="font-sans text-[19px] leading-[25px] font-semibold text-[#18171D]">
+            <h2 className="font-sans text-[19px] leading-6.25 font-semibold text-[#18171D]">
               {request.name}
             </h2>
-            <p className="mt-1 font-sans text-[13px] leading-[17px] text-[#5F5F69]">
+            <p className="mt-1 font-sans text-[13px] leading-4.25 text-[#5F5F69]">
               {request.panelSubtitle || request.subtitle}
             </p>
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               {request.historyBadge && (
-                <span className="inline-flex items-center rounded-full bg-[#F5F6F9] px-2.5 py-1 font-sans text-[11px] leading-[14px] font-medium text-[#353241]">
+                <span className="inline-flex items-center rounded-full bg-[#F5F6F9] px-2.5 py-1 font-sans text-[11px] leading-3.5 font-medium text-[#353241]">
                   {request.historyBadge}
                 </span>
               )}
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF4E5] px-2.5 py-1 font-sans text-[11px] leading-[14px] font-medium text-[#B06810]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF4E5] px-2.5 py-1 font-sans text-[11px] leading-3.5 font-medium text-[#B06810]">
                 <ClockIcon />
                 <span>{request.respondIn}</span>
               </span>
@@ -98,7 +98,7 @@ export function FanRequestPanel({
             aria-label="Close panel"
             className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#5F5F69] transition-colors hover:bg-[#F5F6F9]"
           >
-            <img src={crossIcon} alt="" aria-hidden="true" className="h-[11px] w-[11px] object-contain" />
+            <img src={crossIcon} alt="" aria-hidden="true" className="h-2.75 w-2.75 object-contain" />
           </button>
         </div>
 
@@ -109,21 +109,21 @@ export function FanRequestPanel({
         <div className="flex flex-col gap-3.5">
           {/* Call */}
           <div className="flex items-start gap-3">
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#F5F6F9]">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F5F6F9]">
               {request.callType === 'Voice' ? (
                 <img
                   src={phoneIcon}
                   alt=""
                   aria-hidden="true"
-                  className="h-[15px] w-[15px] object-contain"
+                  className="h-3.75 w-3.75 object-contain"
                 />
               ) : (
-                <VideoCameraIcon className="h-[15px] w-[15px] text-[#353241]" />
+                <VideoCameraIcon className="h-3.75 w-3.75 text-[#353241]" />
               )}
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-sans text-[12px] leading-[16px] text-[#5F5F69]">Call</p>
-              <p className="mt-0.5 font-sans text-[14px] leading-[18px] font-semibold text-[#18171D]">
+              <p className="font-sans text-[12px] leading-4 text-[#5F5F69]">Call</p>
+              <p className="mt-0.5 font-sans text-[14px] leading-4.5 font-semibold text-[#18171D]">
                 {request.callType} call · {request.duration}
               </p>
             </div>
@@ -131,21 +131,21 @@ export function FanRequestPanel({
 
           {/* When */}
           <div className="flex items-start gap-3">
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#F5F6F9]">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F5F6F9]">
               <img
                 src={calendarIcon}
                 alt=""
                 aria-hidden="true"
-                className="h-[15px] w-[15px] object-contain"
+                className="h-3.75 w-3.75 object-contain"
               />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-sans text-[12px] leading-[16px] text-[#5F5F69]">When</p>
-              <p className="mt-0.5 font-sans text-[14px] leading-[18px] font-semibold text-[#18171D]">
+              <p className="font-sans text-[12px] leading-4 text-[#5F5F69]">When</p>
+              <p className="mt-0.5 font-sans text-[14px] leading-4.5 font-semibold text-[#18171D]">
                 {request.when} IST
               </p>
               {request.slotConflict && (
-                <p className="mt-0.5 font-sans text-[12px] leading-[17px] text-[#8A8A96]">
+                <p className="mt-0.5 font-sans text-[12px] leading-4.25 text-[#8A8A96]">
                   1 other request for this time — the first one you accept gets the slot
                 </p>
               )}
@@ -154,20 +154,20 @@ export function FanRequestPanel({
 
           {/* Payment */}
           <div className="flex items-start gap-3">
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[#F5F6F9]">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F5F6F9]">
               <img
                 src={walletIcon}
                 alt=""
                 aria-hidden="true"
-                className="h-[15px] w-[15px] object-contain"
+                className="h-3.75 w-3.75 object-contain"
               />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="font-sans text-[12px] leading-[16px] text-[#5F5F69]">Payment</p>
-              <p className="mt-0.5 font-sans text-[14px] leading-[18px] font-semibold text-[#18171D]">
+              <p className="font-sans text-[12px] leading-4 text-[#5F5F69]">Payment</p>
+              <p className="mt-0.5 font-sans text-[14px] leading-4.5 font-semibold text-[#18171D]">
                 {request.price} paid
               </p>
-              <p className="mt-0.5 font-sans text-[12px] leading-[17px] text-[#8A8A96]">
+              <p className="mt-0.5 font-sans text-[12px] leading-4.25 text-[#8A8A96]">
                 Held safely until you accept. Refunded to {firstName} automatically if you decline.
               </p>
             </div>
@@ -175,11 +175,11 @@ export function FanRequestPanel({
         </div>
 
         {/* Message */}
-        <div className="flex flex-col gap-1.5 rounded-[12px] bg-[#F5F6F9] px-4 py-3.5">
-          <p className="font-sans text-[12px] leading-[16px] font-semibold text-[#5F5F69]">
+        <div className="flex flex-col gap-1.5 rounded-xl bg-[#F5F6F9] px-4 py-3.5">
+          <p className="font-sans text-[12px] leading-4 font-semibold text-[#5F5F69]">
             Message from {firstName}
           </p>
-          <p className="font-sans text-[14px] leading-[21px] text-[#353241]">
+          <p className="font-sans text-[14px] leading-5.25 text-[#353241]">
             &ldquo;{request.note}&rdquo;
           </p>
         </div>
@@ -192,14 +192,14 @@ export function FanRequestPanel({
           <button
             type="button"
             onClick={() => onDecline(request)}
-            className="inline-flex h-[42px] items-center justify-center rounded-[10px] border border-[#D94848] bg-white px-[18px] font-sans text-[14px] leading-[18px] font-semibold text-[#D94848] transition-colors hover:bg-[#FFF5F5]"
+            className="inline-flex h-10.5 items-center justify-center rounded-[10px] border border-[#D94848] bg-white px-4.5 font-sans text-[14px] leading-4.5 font-semibold text-[#D94848] transition-colors hover:bg-[#FFF5F5]"
           >
             Decline
           </button>
           <button
             type="button"
             onClick={() => onAccept(request)}
-            className="inline-flex h-[40px] items-center justify-center rounded-[10px] bg-[#18171D] px-[18px] font-sans text-[14px] leading-[18px] font-semibold text-white transition-colors hover:bg-[#2E2D36]"
+            className="inline-flex h-10 items-center justify-center rounded-[10px] bg-[#18171D] px-4.5 font-sans text-[14px] leading-4.5 font-semibold text-white transition-colors hover:bg-[#2E2D36]"
           >
             Accept
           </button>

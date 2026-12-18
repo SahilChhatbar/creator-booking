@@ -29,12 +29,14 @@ export function SelectRow({
       type="button"
       onClick={onClick}
       aria-pressed={selected}
-      className={`box-border w-full self-stretch flex flex-row items-center px-[14px] py-[10px] min-h-[44px] gap-[12px] rounded-[10px] text-left transition-colors cursor-pointer ${
+      className={`box-border w-full self-stretch flex flex-row items-center px-3.5 py-2.5 gap-3 rounded-[10px] text-left leading-none transition-colors cursor-pointer ${
         styleConfig.base
       } ${selected ? styleConfig.selected : styleConfig.unselected} ${className}`}
     >
-      {leading && <span className="shrink-0">{leading}</span>}
-      <span className="font-sans font-normal text-[13px] leading-[16px] text-[#353241]">
+      {leading && (
+        <span className="inline-flex items-center shrink-0">{leading}</span>
+      )}
+      <span className="font-sans font-normal text-[13px] leading-4 text-[#353241]">
         {label}
       </span>
     </button>
